@@ -2,6 +2,7 @@
 // Everything else is the static site in site/, served by Cloudflare.
 import { cleanDomain } from "../site/src/domain.js";
 import { scan } from "./scan.js";
+import { load, refresh, chartFrom } from "./chart.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -50,6 +51,17 @@ export default {
       try { return await handleScan(request); }
       catch { return json(500, { ok: false, error: "internal" }); }
     }
+    if (url.pathname === "/api/chart") {
+      if (request.method !== "GET") return json(405, { ok: false, error: "method" });
+      try {
+        const chart = chartFrom(await load(env.CHART));
+        return json(200, chart, { "cache-control": "public, max-age=300" });
+      } catch { return json(500, { ok: false, error: "internal" }); }
+    }
     return env.ASSETS.fetch(request);
+  },
+  // Every few minutes: re-check up to three chart sites that are a week stale.
+  async scheduled(_event, env, ctx) {
+    ctx.waitUntil(refresh(env.CHART));
   },
 };

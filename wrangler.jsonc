@@ -8,5 +8,8 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
+  // The Top 40 lives in one KV value, refreshed by the schedule below.
+  "kv_namespaces": [{ "binding": "CHART", "id": "4b89763123cf415a9b8d269bf0a50270" }],
+  "triggers": { "crons": ["*/2 * * * *"] },
   "observability": { "enabled": false }
 }

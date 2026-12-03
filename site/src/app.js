@@ -218,19 +218,21 @@ $("copyBtn").addEventListener("click", async () => {
 });
 
 // ---------- the chart ----------
-const COUNTRY = { US: "USA", EU: "EU" };
 let region = "all";
 function renderChart() {
   const list = $("chart"); list.textContent = "";
   const rows = chart.entries.filter((e) => region === "all" || e.region === region).slice(0, 40);
   rows.forEach((e, i) => {
-    const btn = el("button", { type: "button", class: "hit", onclick: () => { load(e.scan, `From the chart, checked on ${chart.scannedOn}. Drop the needle on the name to check it again live.`); $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" }); spin(current.song, current.result.headers.states); } },
+    const btn = el("button", { type: "button", class: "hit", onclick: () => { load(e.scan, `From the chart, checked on ${e.scan.scannedAt.slice(0, 10)}. Type the name above to check it again live.`); $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" }); spin(current.song, current.result.headers.states); } },
       el("span", { class: "pos", text: String(i + 1) }),
       el("span", { class: "who" }, el("b", { text: e.name }), el("span", { text: `${e.domain} · ${e.country}` })),
       el("span", { class: `tag ${e.verdict}`, text: String(e.total) }));
     list.append(el("li", {}, btn));
   });
-  $("chartNote").textContent = `${rows.length} hits, checked on ${chart.scannedOn} from ${chart.checked} well-known ${region === "all" ? "EU and US" : COUNTRY[region]} company sites. Sites that turned our visit away aren't ranked.`;
+  const when = chart.firstScannedOn === chart.scannedOn ? `on ${chart.scannedOn}` : `between ${chart.firstScannedOn} and ${chart.scannedOn}`;
+  $("chartNote").textContent = chart.checked
+    ? `${rows.length} hits from ${chart.heard} of ${chart.listed} well-known EU and US company sites, checked ${when}. Each is checked again weekly. Sites that turned our visit away aren't ranked.`
+    : "The first chart is being pressed. Check back in half an hour.";
 }
 document.querySelectorAll("[data-region]").forEach((b) => b.addEventListener("click", () => {
   region = b.dataset.region;
@@ -240,13 +242,15 @@ document.querySelectorAll("[data-region]").forEach((b) => b.addEventListener("cl
 
 async function start() {
   try {
-    const res = await fetch("/data/chart.json");
+    const res = await fetch("/api/chart");
     chart = await res.json();
     renderChart();
     const top = chart.entries[0];
-    if (top) load(top.scan, `Number one on the chart, checked on ${chart.scannedOn}. Press play.`);
+    if (top) load(top.scan, `Number one on the chart, checked on ${top.scan.scannedAt.slice(0, 10)}. Press play.`);
+    else $("songTitle").textContent = "Type a site above";
   } catch {
     $("chartNote").textContent = "The chart couldn't load. You can still check any site above.";
+    $("songTitle").textContent = "Type a site above";
   }
 }
 start();

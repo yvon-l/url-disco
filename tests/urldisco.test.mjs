@@ -161,3 +161,29 @@ test("the API refuses other sites' pages and bad names", async () => {
   const post = await handleScan(new Request("https://urldisco.com/api/scan?domain=example.com", { method: "POST" }), { cache: null });
   assert.equal(post.status, 405);
 });
+
+test("the chart refresh visits each site at most once a week, three at a time", async () => {
+  const { refresh, due, chartFrom, load, WEEK } = await import("../worker/chart.js");
+  const store = new Map();
+  const kv = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+  const sites = [1, 2, 3, 4, 5].map((i) => ({ name: `S${i}`, domain: `s${i}.com`, country: "US", region: "US" }));
+  const ok = (url) => {
+    const u = new URL(url);
+    if (u.hostname === "cloudflare-dns.com") return new Response(JSON.stringify({ Status: 0, AD: true, Answer: [{ type: 1, data: "203.0.113.9" }] }));
+    if (u.protocol === "http:") return new Response("", { status: 301, headers: { location: `https://${u.hostname}/` } });
+    if (u.pathname === "/") return new Response("", { headers: { "content-type": "text/html", ...GOOD_HEADERS } });
+    return new Response("", { status: 404 });
+  };
+  const t0 = Date.parse("2026-12-03T00:00:00Z");
+  let r = await refresh(kv, { now: t0, fetch: async (u) => ok(u), sites });
+  assert.equal(r.scanned.length, 3);
+  r = await refresh(kv, { now: t0 + 60000, fetch: async (u) => ok(u), sites });
+  assert.deepEqual(r.scanned, ["s4.com", "s5.com"]);
+  r = await refresh(kv, { now: t0 + 120000, fetch: async (u) => ok(u), sites });
+  assert.deepEqual(r.scanned, [], "nothing again within the week");
+  assert.equal(due(await load(kv), t0 + WEEK + 1, sites).length, 3);
+  const chart = chartFrom(await load(kv), sites);
+  assert.equal(chart.checked, 5);
+  assert.equal(chart.entries[0].rank, 1);
+  assert.equal(chart.entries.length, 5);
+});
