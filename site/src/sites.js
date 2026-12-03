@@ -4,6 +4,19 @@ const KIND = { company: "Big brand", ai: "AI", security: "Security" };
 let sites = [];
 let kind = "all";
 
+// Plain words for why a site couldn't be heard.
+function why(reason) {
+  const m = /^answered (\d+)$/.exec(reason || "");
+  if (m) {
+    const c = Number(m[1]);
+    if (c === 403 || c === 401) return "it blocked our visit";
+    if (c === 429) return "it said we'd visited too often";
+    if (c >= 500) return "its server had an error";
+    return `it answered ${c}`;
+  }
+  return { timeout: "it didn't answer in time", unreachable: "it didn't answer", "too-many-redirects": "it redirected in circles", "redirect-refused": "it redirected somewhere we don't follow" }[reason] || "no answer";
+}
+
 function td(text, cls) { const c = document.createElement("td"); c.textContent = text; if (cls) c.className = cls; return c; }
 
 function render() {
@@ -15,9 +28,11 @@ function render() {
   const body = $("rows"); body.textContent = "";
   for (const s of rows) {
     const tr = document.createElement("tr");
-    const chart = s.heard ? (s.rank <= 40 ? `#${s.rank}` : `Ranked ${s.rank}`) : s.checkedOn ? `Turned us away (${s.reason})` : "Not checked yet";
+    // Only the Top 40 shows a score here; this page is a list, not a ranking of the rest.
+    const top = s.heard && s.rank <= 40;
+    const chart = top ? `#${s.rank} in the Top 40` : s.heard ? "Checked, not in the Top 40" : s.checkedOn ? `Couldn't hear it: ${why(s.reason)}` : "Not checked yet";
     tr.append(td(s.name), td(s.domain), td(s.country), td(KIND[s.category] || ""),
-      td(chart, s.heard ? "" : s.checkedOn ? "away" : "wait"), td(s.total === null ? "" : String(s.total), "num"), td(s.checkedOn || ""));
+      td(chart, top || s.heard ? "" : s.checkedOn ? "away" : "wait"), td(top ? String(s.total) : "", "num"), td(s.checkedOn || ""));
     body.append(tr);
   }
   const heard = sites.filter((s) => s.heard).length;
