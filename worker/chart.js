@@ -45,9 +45,21 @@ export async function refresh(kv, { now = Date.now(), fetch: doFetch = fetch, si
 export function chartFrom(state, sites = SITES) {
   const entries = sites.filter((s) => state.scans[s.domain]).map((s) => ({ ...s, scan: state.scans[s.domain] }));
   const ranked = rank(entries).map((e) => ({
-    rank: e.rank, name: e.name, domain: e.domain, country: e.country, region: e.region,
+    rank: e.rank, name: e.name, domain: e.domain, country: e.country, region: e.region, category: e.category,
     total: e.result.total, verdict: e.result.verdict.id, scan: e.scan,
   }));
+  // Every site on the list, charting or not, for the "who we check" page.
+  const byDomain = new Map(ranked.map((e) => [e.domain, e]));
+  const all = sites.map((s) => {
+    const scan = state.scans[s.domain];
+    const hit = byDomain.get(s.domain);
+    return {
+      name: s.name, domain: s.domain, country: s.country, region: s.region, category: s.category,
+      checkedOn: scan ? scan.scannedAt.slice(0, 10) : null,
+      heard: !!hit, rank: hit ? hit.rank : null, total: hit ? hit.total : null, verdict: hit ? hit.verdict : null,
+      reason: scan && !hit ? (scan.page.error || (scan.page.status ? `answered ${scan.page.status}` : "no answer")) : null,
+    };
+  });
   const dates = entries.map((e) => e.scan.scannedAt).sort();
   return {
     model: MODEL,
@@ -55,5 +67,6 @@ export function chartFrom(state, sites = SITES) {
     firstScannedOn: dates.length ? dates[0].slice(0, 10) : null,
     listed: sites.length, checked: entries.length, heard: ranked.length,
     entries: ranked,
+    sites: all,
   };
 }

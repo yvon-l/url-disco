@@ -188,4 +188,20 @@ test("the chart refresh visits each site at most once a week, two at a time", as
   assert.equal(chart.checked, 5);
   assert.equal(chart.entries[0].rank, 1);
   assert.equal(chart.entries.length, 5);
+  assert.equal(chart.sites.length, 5, "every listed site is on the list page");
+  assert.ok(chart.sites.every((x) => x.heard && x.checkedOn === "2026-12-03"));
+  const later = chartFrom(await load(kv), [...sites, { name: "New", domain: "new.com", country: "DE", region: "EU", category: "ai" }]);
+  assert.deepEqual(later.sites.find((x) => x.domain === "new.com"), { name: "New", domain: "new.com", country: "DE", region: "EU", category: "ai", checkedOn: null, heard: false, rank: null, total: null, verdict: null, reason: null });
+});
+
+test("every listed site has a type, a region and a public name", async () => {
+  const { SITES } = await import("../worker/chart.js");
+  const { isCheckable } = await import("../site/src/domain.js");
+  const seen = new Set();
+  for (const s of SITES) {
+    assert.ok(isCheckable(s.domain), s.domain);
+    assert.ok(!seen.has(s.domain), `duplicate ${s.domain}`); seen.add(s.domain);
+    assert.ok(["company", "ai", "security"].includes(s.category), s.domain);
+    assert.ok(["US", "EU"].includes(s.region), s.domain);
+  }
 });

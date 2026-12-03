@@ -33,16 +33,24 @@
     <div class="chart-head">
       <div>
         <h2 class="section-title" id="chartTitle">The Top 40</h2>
-        <p class="lede">The best-grooving sites among well-known European and American companies. Press one to hear it.</p>
+        <p class="lede">The best-grooving sites among well-known European and American companies, AI makers and security vendors. Press one to hear it.</p>
       </div>
-      <div class="tabs" role="group" aria-label="Which companies">
-        <button type="button" class="tab" data-region="all" aria-pressed="true">Everyone</button>
-        <button type="button" class="tab" data-region="EU" aria-pressed="false">EU</button>
-        <button type="button" class="tab" data-region="US" aria-pressed="false">USA</button>
+      <div class="filters">
+        <div class="tabs" role="group" aria-label="Where they're from">
+          <button type="button" class="tab" data-region="all" aria-pressed="true">Everywhere</button>
+          <button type="button" class="tab" data-region="EU" aria-pressed="false">EU</button>
+          <button type="button" class="tab" data-region="US" aria-pressed="false">USA</button>
+        </div>
+        <div class="tabs" role="group" aria-label="What they do">
+          <button type="button" class="tab" data-kind="all" aria-pressed="true">Everyone</button>
+          <button type="button" class="tab" data-kind="company" aria-pressed="false">Big brands</button>
+          <button type="button" class="tab" data-kind="ai" aria-pressed="false">AI</button>
+          <button type="button" class="tab" data-kind="security" aria-pressed="false">Security</button>
+        </div>
       </div>
     </div>
     <ol class="chart" id="chart"></ol>
-    <p class="chartnote" id="chartNote">Loading the chart…</p>
+    <p class="chartnote"><span id="chartNote">Loading the chart…</span> <a href="sites.html">See every site we check</a>.</p>
   </div>
 </section>
 

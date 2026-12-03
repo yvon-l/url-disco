@@ -219,24 +219,31 @@ $("copyBtn").addEventListener("click", async () => {
 
 // ---------- the chart ----------
 let region = "all";
+let kind = "all";
+const KIND = { company: "Big brands", ai: "AI", security: "Security" };
 function renderChart() {
   const list = $("chart"); list.textContent = "";
-  const rows = chart.entries.filter((e) => region === "all" || e.region === region).slice(0, 40);
+  const rows = chart.entries.filter((e) => (region === "all" || e.region === region) && (kind === "all" || e.category === kind)).slice(0, 40);
   rows.forEach((e, i) => {
     const btn = el("button", { type: "button", class: "hit", onclick: () => { load(e.scan, `From the chart, checked on ${e.scan.scannedAt.slice(0, 10)}. Type the name above to check it again live.`); $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" }); spin(current.song, current.result.headers.states); } },
       el("span", { class: "pos", text: String(i + 1) }),
-      el("span", { class: "who" }, el("b", { text: e.name }), el("span", { text: `${e.domain} · ${e.country}` })),
+      el("span", { class: "who" }, el("b", { text: e.name }), el("span", { text: `${e.domain} · ${e.country} · ${KIND[e.category] || ""}` })),
       el("span", { class: `tag ${e.verdict}`, text: String(e.total) }));
     list.append(el("li", {}, btn));
   });
   const when = chart.firstScannedOn === chart.scannedOn ? `on ${chart.scannedOn}` : `between ${chart.firstScannedOn} and ${chart.scannedOn}`;
   $("chartNote").textContent = chart.checked
-    ? `${rows.length} hits from ${chart.heard} of ${chart.listed} well-known EU and US company sites, checked ${when}. Each is checked again weekly. Sites that turned our visit away aren't ranked.`
-    : "The first chart is being pressed. Check back in half an hour.";
+    ? `${rows.length} hits from the ${chart.heard} of ${chart.listed} listed sites we could hear, checked ${when}. Each is checked again weekly. Sites that turned our visit away aren't ranked.`
+    : "The first chart is being pressed. Check back in an hour.";
 }
 document.querySelectorAll("[data-region]").forEach((b) => b.addEventListener("click", () => {
   region = b.dataset.region;
   document.querySelectorAll("[data-region]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  renderChart();
+}));
+document.querySelectorAll("[data-kind]").forEach((b) => b.addEventListener("click", () => {
+  kind = b.dataset.kind;
+  document.querySelectorAll("[data-kind]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   renderChart();
 }));
 

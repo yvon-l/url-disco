@@ -1,5 +1,5 @@
 // Local preview: serves site/ with the _headers rules and answers /api/scan.
-//   node tests/serve.mjs [port]      CHART=/path/chart.json to preview a chart
+//   node tests/serve.mjs [port]      CHART=/path/chart.json to answer /api/chart
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
@@ -12,6 +12,7 @@ const headers = Object.fromEntries((await readFile(join(root, "_headers"), "utf8
 
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
+  if (url.pathname === "/api/chart" && process.env.CHART) { res.writeHead(200, { "content-type": "application/json" }); res.end(await readFile(process.env.CHART)); return; }
   if (url.pathname === "/api/scan") {
     const r = await handleScan(new Request(url, { headers: req.headers }), { cache: null });
     res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(await r.text()); return;

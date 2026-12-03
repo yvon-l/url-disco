@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every site we check · URL Disco</title>
+<meta name="description" content="The company, AI and security sites URL Disco checks every week for its Top 40.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="src/sites.js"></script>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <a class="back" href="./">← Back to the dance floor</a>
+    <div class="brand"><span class="ball" aria-hidden="true"></span>URL Disco</div>
+    <h1>Every site we check</h1>
+    <p class="lede">Each week URL Disco checks the home page of every site below, once, the same way any visitor would. The best of them make the Top 40. Sites that turned our visit away are listed too, but never ranked.</p>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap">
+    <div class="list-head">
+      <div class="filters">
+        <div class="tabs" role="group" aria-label="What they do">
+          <button type="button" class="tab" data-kind="all" aria-pressed="true">Everyone</button>
+          <button type="button" class="tab" data-kind="company" aria-pressed="false">Big brands</button>
+          <button type="button" class="tab" data-kind="ai" aria-pressed="false">AI</button>
+          <button type="button" class="tab" data-kind="security" aria-pressed="false">Security</button>
+        </div>
+      </div>
+      <label class="sr" for="find">Find a company</label>
+      <input class="find" id="find" type="search" placeholder="Find a company" autocomplete="off">
+    </div>
+    <p class="counts" id="counts" role="status">Loading…</p>
+    <div class="scroll">
+      <table class="sites">
+        <thead><tr><th>Company</th><th>Site</th><th>Where</th><th>What they do</th><th>Chart</th><th class="num">Score</th><th>Last checked</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">The score uses model UD-2026.1, explained on the <a href="./#linerTitle">main page</a>. It covers only what anyone can see from outside, and isn't a full security review.</p>
+  </div>
+</main>
+</body>
+</html>
