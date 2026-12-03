@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL Disco · every website has a groove</title>
+<meta name="description" content="Type a website and hear its security as a disco record. Free, no signup, and it tells you exactly what to fix.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="src/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#site">Skip to the search</a>
+
+<header class="band top">
+  <div class="wrap">
+    <div class="brand"><span class="ball" aria-hidden="true"></span>URL Disco</div>
+    <h1>Every website has a <em>groove</em>.</h1>
+    <p class="lede">Type a site and it gets pressed as a disco record. Its name lookup, its trip across the world, its encryption, its email and the protections it sends each play a part. Secure sites fill the dance floor. Sloppy ones leave it half empty.</p>
+    <form class="play" id="form" novalidate>
+      <label class="sr" for="site">Website</label>
+      <input id="site" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="yourwebsite.com" maxlength="253">
+      <button class="btn go" type="submit" id="goBtn">Drop the needle</button>
+    </form>
+    <p class="status" id="status" role="status"></p>
+    <p class="err" id="err" role="alert"></p>
+  </div>
+</header>
+
+<section class="band chartband" aria-labelledby="chartTitle">
+  <div class="wrap">
+    <div class="chart-head">
+      <div>
+        <h2 class="section-title" id="chartTitle">The Top 40</h2>
+        <p class="lede">The best-grooving sites among well-known European and American companies. Press one to hear it.</p>
+      </div>
+      <div class="tabs" role="group" aria-label="Which companies">
+        <button type="button" class="tab" data-region="all" aria-pressed="true">Everyone</button>
+        <button type="button" class="tab" data-region="EU" aria-pressed="false">EU</button>
+        <button type="button" class="tab" data-region="US" aria-pressed="false">USA</button>
+      </div>
+    </div>
+    <ol class="chart" id="chart"></ol>
+    <p class="chartnote" id="chartNote">Loading the chart…</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="songTitle">
+  <div class="wrap deck">
+    <div class="fig"><canvas id="record" role="img" aria-label="A disco record drawn from the site's security setup"></canvas></div>
+    <div>
+      <p class="np">Now spinning</p>
+      <h2 class="title" id="songTitle">Loading…</h2>
+      <div class="meta" id="meta"></div>
+      <p class="note" id="sampleNote"></p>
+      <div class="controls">
+        <button class="btn go" type="button" id="playBtn">Play</button>
+        <button class="btn ghost" type="button" id="stopBtn">Stop</button>
+      </div>
+      <ol class="tracks" id="tracks"></ol>
+      <div class="bar" aria-hidden="true"><div id="prog"></div></div>
+      <div class="parts" id="parts" aria-label="How the score adds up"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band floorband" aria-labelledby="floorTitle">
+  <div class="wrap">
+    <h2 class="section-title" id="floorTitle">The dance floor</h2>
+    <p class="lede">Each row is one security header, and each one brings an instrument to the groove. Striped rows are headers the site doesn't send, or sends with a value that protects nothing, so that part of the floor stays dark.</p>
+    <div class="floor" id="floor"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="boothTitle">
+  <div class="wrap">
+    <h2 class="section-title" id="boothTitle">The remix booth</h2>
+    <p class="lede">Bring the missing instruments back. Switch them on, play the remix and hear the floor fill up. Below is what the site's owner would add to make it real, and how to add it safely.</p>
+    <div class="knobs" id="knobs"></div>
+    <div class="mix">
+      <button class="btn go" type="button" id="remixBtn">Play the remix</button>
+      <span class="tag" id="remixTag"></span>
+    </div>
+    <div class="fixes">
+      <h3>What this remix adds to the site</h3>
+      <pre id="fixCode"></pre>
+      <ul id="fixNotes"></ul>
+      <p class="warn">Try every change on a test copy of your site first. Some of these can stop parts of a site working until they're tuned to it.</p>
+      <div class="mix"><button class="btn ghost" type="button" id="copyBtn">Copy the lines</button><span class="np" id="copyMsg" role="status"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="linerTitle">
+  <div class="wrap">
+    <h2 class="section-title" id="linerTitle">Liner notes</h2>
+    <div class="cards">
+      <article class="card"><h3>Who are you?</h3><p class="k">String sweep, plus sparkles if signed</p><p>Your computer asks the internet's phone book where the site lives. DNSSEC signs those answers, so nobody can quietly swap in a fake address.</p><p class="why">Why it matters: a tampered lookup can land you on a fake site that looks real.</p></article>
+      <article class="card"><h3>Long distance</h3><p class="k">Tempo and echo</p><p>How long the site took to answer our server. Light in fiber covers about 200,000 km a second, so even a perfect trip to the far side of the world takes around 200 ms there and back.</p><p class="why">This one is just for fun. It never changes the score.</p></article>
+      <article class="card"><h3>Secret handshake</h3><p class="k">Brass call and answer</p><p>The site has to answer over https with a certificate browsers trust before we play anything. The answer sounds sour if typing http:// leaves you on the unencrypted site.</p><p class="why">Why it matters: the first unencrypted visit is where traffic can be read or changed.</p></article>
+      <article class="card"><h3>Impersonators</h3><p class="k">A backing singer, in or out of tune</p><p>DMARC tells mail servers what to do with email that fakes a domain: nothing, spam folder, or refuse it. SPF lists who may send.</p><p class="why">Why it matters: faked email from a real company's domain is how a lot of fraud starts.</p></article>
+      <article class="card"><h3>House rules</h3><p class="k">One instrument per header</p><p>Six short instructions a site can send that tell your browser how to protect you, checked with the same rules as HeaderCheck.</p><p class="why">Why it matters: each one blocks a whole family of attacks, and most are free to add.</p></article>
+      <article class="card"><h3>Leave a note for the band</h3><p class="k">The encore</p><p>A security.txt file tells people who find a problem how to report it, checked against RFC 9116.</p><p class="why">Why it matters: without one, a helpful report can get lost, or never be sent.</p></article>
+    </div>
+    <div class="honest">
+      <div>
+        <h3>What the groove can and can't tell you</h3>
+        <p>It covers what anyone can see from outside: encryption, email rules, signed lookups, security headers and security.txt. It isn't a full security review. A site can groove perfectly and still have weak passwords, unpatched software or a careless vendor, and a quiet site isn't necessarily unsafe.</p>
+      </div>
+      <div>
+        <h3>How it's scored</h3>
+        <p>Model UD-2026.1, out of 100: security headers 50 (HeaderCheck's rules and weights), http:// redirected to https:// 10, email protection 20, DNSSEC 10, security.txt 10. Full details are in <a href="https://github.com/yvon-l/url-disco/blob/main/docs/scoring.md">docs/scoring.md</a>.</p>
+        <p>The checks follow the <a href="https://owasp.org/www-project-secure-headers/">OWASP Secure Headers Project</a>, <a href="https://developer.mozilla.org/en-US/observatory/docs/tests_and_scoring">MDN's HTTP Observatory</a>, <a href="https://www.rfc-editor.org/rfc/rfc7489">RFC 7489 (DMARC)</a> and <a href="https://www.rfc-editor.org/rfc/rfc9116">RFC 9116 (security.txt)</a>.</p>
+      </div>
+      <div>
+        <h3>What we see and keep</h3>
+        <p>When you drop the needle, our server visits that site's home page (over https and http), its security.txt, and asks Cloudflare's public DNS about it. That's the same as any visitor. We don't store or log what anyone looks up, and there's no account, cookie or tracking here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>URL Disco is a free experiment. Its checks come from <a href="https://github.com/yvon-l/headercheck">HeaderCheck</a>, <a href="https://mailcheck.kimberly-wood.com">mailcheck</a> and <a href="https://securitytxt.kimberly-wood.com">securitytxt</a>, which go into much more detail.</p>
+  </div>
+</footer>
+</body>
+</html>

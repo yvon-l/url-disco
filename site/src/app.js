@@ -1,0 +1,252 @@
+// Wires the page together. Facts come from /api/scan (or the chart file);
+// points from score.js; sound from music.js. Anything a site sent us is put on
+// the page as text, never as HTML.
+import { cleanDomain } from "./domain.js";
+import { score } from "./score.js";
+import { HEADER_RULES } from "./headers.js";
+import { BAND, ROWS, TRACKS, bpmFor, play, hush, now, level, resume } from "./music.js";
+import { drawRecord } from "./record.js";
+import { knobsFor, remixScan, fixesFor } from "./fixes.js";
+
+const $ = (id) => document.getElementById(id);
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  return n;
+}
+
+let chart = null;
+let current = null; // { scan, result, song }
+let chosen = [];
+let angle = 0;
+let raf = 0;
+let live = { sections: null, active: null, step: -1, prog: 0, level: 0, song: null };
+
+function songOf(scan, result) {
+  return {
+    name: scan.domain, total: result.total, verdict: result.verdict ? result.verdict.id : "empty",
+    ms: scan.page.ms, aliases: scan.dns.aliases, dnssec: scan.dns.dnssec, redirect: scan.redirect.toHttps,
+    dmarc: scan.email.dmarc, spfAll: scan.email.spfAll, states: result.headers.states, sectxt: scan.sectxt,
+  };
+}
+
+// ---------- the record ----------
+const cv = $("record");
+const redraw = () => { if (current) drawRecord(cv, live.song || current.song, { angle, prog: live.prog, level: live.level }); };
+new ResizeObserver(redraw).observe(cv);
+
+// ---------- now playing ----------
+const DMARC_WORDS = { reject: "refuses fakes (reject)", quarantine: "sends fakes to spam (quarantine)", none: "watches but doesn't stop fakes (none)" };
+function trackLine(id, scan, result) {
+  switch (id) {
+    case "dns": return `${scan.dns.aliases ? `${scan.dns.aliases} alias${scan.dns.aliases > 1 ? "es" : ""} to follow, ` : ""}${scan.dns.dnssec ? "signed with DNSSEC" : "not signed (no DNSSEC)"}`;
+    case "trip": return `Answered in ${scan.page.ms.toLocaleString("en-US")} ms from our server`;
+    case "shake": return `Trusted https${scan.redirect.toHttps ? ", and http:// redirects to it" : ", but http:// doesn't redirect to it"}`;
+    case "mail": return scan.email.dmarc ? `Email ${DMARC_WORDS[scan.email.dmarc]}` : "No DMARC, so anyone can fake its email";
+    case "headers": return `${ROWS.filter((k) => result.headers.states[k] === "ok").length} of ${ROWS.length} protections, header grade ${result.headers.grade}`;
+    case "home": return "The page arrives";
+    case "encore": return scan.sectxtLabel ? `security.txt: ${scan.sectxtLabel}` : "No security.txt found";
+    default: return "";
+  }
+}
+
+function showNowPlaying(entry, note) {
+  const { scan, result } = entry;
+  $("songTitle").textContent = scan.domain;
+  const meta = $("meta"); meta.textContent = "";
+  meta.append(el("span", { class: `tag ${result.verdict.id}`, text: `${result.verdict.label} · ${result.total}/100` }));
+  meta.append(el("span", { class: "tag", text: `${bpmFor(scan.page.ms)} bpm` }));
+  $("sampleNote").textContent = note;
+  const list = $("tracks"); list.textContent = "";
+  TRACKS.forEach((t, i) => list.append(el("li", { id: `tr-${t.id}` },
+    el("span", { class: "tn", text: String(i + 1) }),
+    el("span", {}, el("span", { class: "tt", text: t.t }), el("span", { class: "ts", text: trackLine(t.id, scan, result) })),
+    el("span", { class: "td", id: `td-${t.id}` }))));
+  buildFloor(result.headers.states);
+  buildScore(result);
+}
+
+function buildScore(result) {
+  const box = $("parts"); box.textContent = "";
+  const labels = { headers: "Security headers", redirect: "http:// goes to https://", email: "Email can't easily be faked", dnssec: "Signed name lookups", sectxt: "security.txt" };
+  const max = { headers: 50, redirect: 10, email: 20, dnssec: 10, sectxt: 10 };
+  for (const k of Object.keys(max)) {
+    const fill = el("div", { class: "pfill" });
+    fill.style.width = `${(result.parts[k] / max[k]) * 100}%`;
+    box.append(el("div", { class: "prow" }, el("span", { text: labels[k] }), el("div", { class: "ptrack" }, fill), el("span", { class: "pnum", text: `${result.parts[k]}/${max[k]}` })));
+  }
+}
+
+// ---------- the dance floor ----------
+let tiles = [];
+function buildFloor(states) {
+  const floor = $("floor"); floor.textContent = ""; tiles = [];
+  for (const r of HEADER_RULES) {
+    const st = states[r.key];
+    const row = el("div", { class: `frow ${st}` },
+      el("div", { class: "flabel" }, el("b", { text: `${r.label}${st === "missing" ? " (missing)" : st === "weak" ? " (weak)" : ""}` }), el("span", { text: BAND[r.key].inst })),
+      el("div", { class: "tiles" }, Array.from({ length: 16 }, (_, s) => el("div", { class: `tile${s % 4 === 0 ? " beat" : ""}` }))));
+    row.style.setProperty("--c", BAND[r.key].col);
+    floor.append(row);
+    tiles.push([...row.querySelectorAll(".tile")]);
+  }
+}
+function lightFloor(states, s) {
+  HEADER_RULES.forEach((r, i) => tiles[i]?.forEach((tile, j) => {
+    tile.classList.toggle("now", j === s);
+    tile.classList.toggle("lit", s >= 0 && j === s && states[r.key] === "ok" && BAND[r.key].steps.includes(s));
+  }));
+}
+
+// ---------- remix booth ----------
+function buildBooth() {
+  const { scan, result } = current;
+  const knobs = $("knobs"); knobs.textContent = "";
+  const all = knobsFor(scan, result.headers.states);
+  if (!all.length) knobs.append(el("p", { class: "lede", text: "Nothing to add. Every instrument is already on the floor." }));
+  for (const k of all) {
+    const on = chosen.includes(k.id);
+    knobs.append(el("button", { type: "button", class: "knob", "aria-pressed": String(on), onclick: () => { chosen = on ? chosen.filter((x) => x !== k.id) : [...chosen, k.id]; buildBooth(); knobs.querySelector(`[data-k="${k.id}"]`)?.focus(); }, "data-k": k.id },
+      el("span", { class: "dot" }), el("span", {}, el("span", { class: "kn", text: k.name }), el("span", { class: "kd", text: k.sub }))));
+  }
+  const { lines, notes } = fixesFor(scan.domain, chosen);
+  $("fixCode").textContent = lines.length ? lines.join("\n") : "# Switch on a missing instrument to see what to add";
+  const ul = $("fixNotes"); ul.textContent = "";
+  for (const [h, t] of notes) ul.append(el("li", {}, el("b", { text: `${h}: ` }), t));
+  const remixed = score(remixScan(scan, chosen));
+  $("remixTag").className = `tag ${remixed.verdict.id}`;
+  $("remixTag").textContent = `Remix: ${remixed.verdict.label} · ${remixed.total}/100`;
+}
+
+// ---------- playing ----------
+function stop() {
+  cancelAnimationFrame(raf); hush();
+  document.querySelectorAll(".tracks li.on").forEach((n) => n.classList.remove("on"));
+  $("prog").style.width = "0";
+  if (current) lightFloor(current.result.headers.states, -1);
+  live = { sections: null, active: null, step: -1, prog: 0, level: 0, song: null };
+  redraw();
+}
+
+async function spin(song, states) {
+  stop();
+  try { await resume(); } catch { $("err").textContent = "Your browser blocked sound. Press play again."; return; }
+  const sec = play(song), begin = sec[0].start, end = sec[sec.length - 1].start;
+  TRACKS.forEach((t, i) => { const d = $(`td-${t.id}`); if (d) d.textContent = `0:${String(Math.round(sec[i + 1].start - sec[i].start)).padStart(2, "0")}`; });
+  live = { sections: sec, active: null, step: -1, prog: 0, level: 0, song };
+  let last = performance.now();
+  const tick = (ts) => {
+    const t = now(); angle += (ts - last) / 1000 * Math.PI * 0.9; last = ts;
+    live.level = live.level * 0.6 + level() * 0.4;
+    let cur = null; for (const s of sec) if (t >= s.start && s.id !== "end") cur = s;
+    const id = cur ? cur.id : null;
+    if (id !== live.active) {
+      document.querySelectorAll(".tracks li.on").forEach((n) => n.classList.remove("on"));
+      if (id) $(`tr-${id}`)?.classList.add("on");
+      live.active = id;
+    }
+    const step = cur && cur.groove ? Math.floor((t - cur.start) / cur.step) % 16 : -1;
+    if (step !== live.step) { lightFloor(states, step); live.step = step; }
+    live.prog = Math.max(0, Math.min(1, (t - begin) / (end - begin)));
+    $("prog").style.width = `${live.prog * 100}%`;
+    redraw();
+    if (t < end + 0.3) raf = requestAnimationFrame(tick); else { live.level = 0; lightFloor(states, -1); redraw(); }
+  };
+  raf = requestAnimationFrame(tick);
+}
+
+function load(scan, note) {
+  const result = score(scan);
+  current = { scan, result, song: songOf(scan, result) };
+  chosen = [];
+  showNowPlaying(current, note);
+  buildBooth();
+  redraw();
+}
+
+// ---------- scanning ----------
+const ERRORS = { "bad-domain": "That isn't a public website name. Try something like example.com.", forbidden: "That request wasn't allowed.", internal: "Something went wrong on our side. Try again in a minute." };
+async function press(domain) {
+  stop();
+  $("err").textContent = "";
+  $("status").textContent = `Pressing ${domain}…`;
+  $("goBtn").disabled = true;
+  try {
+    const res = await fetch(`/api/scan?domain=${encodeURIComponent(domain)}`, { headers: { accept: "application/json" } });
+    const data = await res.json();
+    if (!data.ok) { $("err").textContent = ERRORS[data.error] || "That site couldn't be checked."; return; }
+    if (!score(data).heard) {
+      $("err").textContent = `${domain} didn't let us in (${data.page.error || `it answered ${data.page.status}`}). Some sites turn away visits from cloud services, so there's nothing honest to play.`;
+      return;
+    }
+    load(data, `Checked just now. Facts from ${domain}'s public setup; scored with model UD-2026.1.`);
+    $("status").textContent = "";
+    $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+    spin(current.song, current.result.headers.states);
+  } catch {
+    $("err").textContent = "Couldn't reach the checker. Check your connection and try again.";
+  } finally {
+    $("goBtn").disabled = false;
+    if ($("err").textContent) $("status").textContent = "";
+  }
+}
+
+$("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const domain = cleanDomain($("site").value);
+  if (!domain) { $("err").textContent = "Enter a website name like example.com."; $("site").focus(); return; }
+  press(domain);
+});
+$("stopBtn").addEventListener("click", stop);
+$("playBtn").addEventListener("click", () => current && spin(current.song, current.result.headers.states));
+$("remixBtn").addEventListener("click", () => {
+  if (!current) return;
+  const s = remixScan(current.scan, chosen), r = score(s);
+  spin({ ...current.song, ...songOf(s, r) }, r.headers.states);
+  $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("fixCode").textContent); $("copyMsg").textContent = "Copied. Test on a copy of your site first."; }
+  catch { $("copyMsg").textContent = "Copy was blocked. Select the lines and copy them by hand."; }
+});
+
+// ---------- the chart ----------
+const COUNTRY = { US: "USA", EU: "EU" };
+let region = "all";
+function renderChart() {
+  const list = $("chart"); list.textContent = "";
+  const rows = chart.entries.filter((e) => region === "all" || e.region === region).slice(0, 40);
+  rows.forEach((e, i) => {
+    const btn = el("button", { type: "button", class: "hit", onclick: () => { load(e.scan, `From the chart, checked on ${chart.scannedOn}. Drop the needle on the name to check it again live.`); $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" }); spin(current.song, current.result.headers.states); } },
+      el("span", { class: "pos", text: String(i + 1) }),
+      el("span", { class: "who" }, el("b", { text: e.name }), el("span", { text: `${e.domain} · ${e.country}` })),
+      el("span", { class: `tag ${e.verdict}`, text: String(e.total) }));
+    list.append(el("li", {}, btn));
+  });
+  $("chartNote").textContent = `${rows.length} hits, checked on ${chart.scannedOn} from ${chart.checked} well-known ${region === "all" ? "EU and US" : COUNTRY[region]} company sites. Sites that turned our visit away aren't ranked.`;
+}
+document.querySelectorAll("[data-region]").forEach((b) => b.addEventListener("click", () => {
+  region = b.dataset.region;
+  document.querySelectorAll("[data-region]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  renderChart();
+}));
+
+async function start() {
+  try {
+    const res = await fetch("/data/chart.json");
+    chart = await res.json();
+    renderChart();
+    const top = chart.entries[0];
+    if (top) load(top.scan, `Number one on the chart, checked on ${chart.scannedOn}. Press play.`);
+  } catch {
+    $("chartNote").textContent = "The chart couldn't load. You can still check any site above.";
+  }
+}
+start();

@@ -1,0 +1,10 @@
+{
+  "name": "urldisco",
+  "private": true,
+  "description": "Tests and tools for URL Disco. The site is plain files in site/ plus one Worker route in worker/, and needs no build.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "chart": "node scripts/build-chart.mjs"
+  }
+}

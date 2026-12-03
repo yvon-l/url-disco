@@ -1,0 +1,163 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkHeaders, gradeFor, TOTAL_WEIGHT } from "../site/src/headers.js";
+import { score, rank, heard, verdictFor } from "../site/src/score.js";
+import { knobsFor, remixScan, fixesFor } from "../site/src/fixes.js";
+import { scan } from "../worker/scan.js";
+import { handleScan } from "../worker/index.js";
+
+const GOOD_HEADERS = {
+  "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+  "strict-transport-security": "max-age=31536000",
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "permissions-policy": "camera=()",
+};
+
+function facts(over = {}) {
+  return {
+    ok: true, domain: "example.com", scannedAt: "2026-12-03T00:00:00.000Z",
+    page: { status: 200, ms: 120, hops: 0, headers: { ...GOOD_HEADERS }, error: null },
+    redirect: { toHttps: true }, dns: { dnssec: true, aliases: 0 },
+    email: { dmarc: "reject", spfAll: "-all" }, sectxt: "good", sectxtLabel: "Set up correctly",
+    ...over,
+  };
+}
+
+test("headers follow HeaderCheck SCM-2026.1", () => {
+  assert.equal(TOTAL_WEIGHT, 14);
+  const all = checkHeaders(GOOD_HEADERS);
+  assert.equal(all.percent, 100);
+  assert.equal(all.grade, "A");
+  assert.equal(all.states.frame, "ok", "frame-ancestors in the CSP counts");
+  const weak = checkHeaders({ "strict-transport-security": "max-age=0", "x-frame-options": "ALLOWALL" });
+  assert.equal(weak.states.hsts, "weak");
+  assert.equal(weak.states.frame, "weak");
+  assert.equal(weak.states.csp, "missing");
+  assert.equal(weak.percent, 0);
+  assert.equal(checkHeaders({ "referrer-policy": "no-referrer, unsafe-url" }).states.referrer, "weak", "the last policy wins");
+  assert.equal(checkHeaders({ "Content-Security-Policy": "upgrade-insecure-requests" }).notes.csp.includes("doesn't restrict scripts"), true);
+  assert.equal(gradeFor(95, 2), "F");
+  assert.equal(gradeFor(95, 1), "D");
+  assert.equal(gradeFor(30, 1), "F");
+});
+
+test("a perfect site scores 100 and fills the floor", () => {
+  const r = score(facts());
+  assert.equal(r.total, 100);
+  assert.equal(r.verdict.id, "full");
+});
+
+test("each part adds up as documented", () => {
+  const r = score(facts({ redirect: { toHttps: false }, dns: { dnssec: false, aliases: 1 }, email: { dmarc: "none", spfAll: "~all" }, sectxt: "missing" }));
+  assert.deepEqual(r.parts, { headers: 50, redirect: 0, email: 6, dnssec: 0, sectxt: 0 });
+  assert.equal(r.total, 56);
+  assert.equal(r.verdict.id, "empty");
+  assert.equal(score(facts({ email: { dmarc: "quarantine", spfAll: null }, sectxt: "work" })).parts.email, 10);
+  assert.equal(verdictFor(85).id, "full");
+  assert.equal(verdictFor(60).id, "half");
+});
+
+test("a block page or an error is never scored", () => {
+  for (const page of [{ status: 403, headers: {} }, { status: 503, headers: {} }, { error: "timeout", headers: {} }, { status: null, headers: {} }]) {
+    const s = facts({ page });
+    assert.equal(heard(s), false);
+    assert.equal(score(s).total, null);
+  }
+});
+
+test("the chart ranks only what it heard, best first, with stable ties", () => {
+  const entries = [
+    { domain: "b.com", scan: facts({ domain: "b.com" }) },
+    { domain: "a.com", scan: facts({ domain: "a.com" }) },
+    { domain: "c.com", scan: facts({ domain: "c.com", sectxt: "missing" }) },
+    { domain: "d.com", scan: facts({ domain: "d.com", page: { status: 403, headers: {} } }) },
+  ];
+  const r = rank(entries);
+  assert.deepEqual(r.map((e) => e.domain), ["a.com", "b.com", "c.com"]);
+  assert.deepEqual(r.map((e) => e.rank), [1, 2, 3]);
+});
+
+test("the remix booth only offers what's missing, and its fixes are the safe versions", () => {
+  const s = facts({ page: { status: 200, ms: 100, headers: {} }, redirect: { toHttps: false }, dns: { dnssec: false }, email: { dmarc: null, spfAll: null }, sectxt: "missing" });
+  const r = score(s);
+  const ids = knobsFor(s, r.headers.states).map((k) => k.id);
+  assert.deepEqual(ids.sort(), ["csp", "dnssec", "email", "frame", "hsts", "nosniff", "permissions", "redirect", "referrer", "sectxt"].sort());
+  assert.equal(score(remixScan(s, ids)).total, 100);
+  assert.equal(score(s).total, 0, "remixing leaves the real scan alone");
+  const { lines } = fixesFor("example.com", ids);
+  assert.ok(lines.some((l) => l.startsWith("Content-Security-Policy-Report-Only:")), "CSP starts in report-only mode");
+  assert.ok(lines.some((l) => l === "Strict-Transport-Security: max-age=31536000"), "HSTS without includeSubDomains");
+  assert.ok(lines.some((l) => l.includes('"v=DMARC1; p=none;')), "DMARC starts at p=none");
+  assert.deepEqual(knobsFor(facts(), score(facts()).headers.states), []);
+});
+
+// A fake internet for the scanner.
+function fakeFetch(routes, seen = []) {
+  return async (url, opts = {}) => {
+    seen.push(url);
+    const u = new URL(url);
+    if (u.hostname === "cloudflare-dns.com") {
+      const name = u.searchParams.get("name"), type = u.searchParams.get("type");
+      const body = routes.dns?.(name, type) || { Status: 3, Answer: [] };
+      return new Response(JSON.stringify(body), { headers: { "content-type": "application/dns-json" } });
+    }
+    const r = routes[url];
+    if (!r) throw new TypeError("network");
+    return new Response(r.body ?? "", { status: r.status ?? 200, headers: r.headers ?? {} });
+  };
+}
+
+test("the scanner collects facts from the right places only", async () => {
+  const seen = [];
+  const doFetch = fakeFetch({
+    "https://shop.com/": { status: 200, headers: { "content-type": "text/html", ...GOOD_HEADERS, "set-cookie": "secret=1" } },
+    "http://shop.com/": { status: 301, headers: { location: "https://shop.com/" } },
+    "https://shop.com/.well-known/security.txt": { status: 404 },
+    "https://shop.com/security.txt": { status: 404 },
+    dns: (name, type) => {
+      if (name === "shop.com" && type === "A") return { Status: 0, AD: true, Answer: [{ type: 1, data: "203.0.113.1" }] };
+      if (name === "_dmarc.shop.com" && type === "TXT") return { Status: 0, Answer: [{ type: 16, data: '"v=DMARC1; p=quarantine"' }] };
+      if (name === "shop.com" && type === "TXT") return { Status: 0, Answer: [{ type: 16, data: '"v=spf1 include:_spf.google.com ~all"' }] };
+      return { Status: 3, Answer: [] };
+    },
+  }, seen);
+  const s = await scan("shop.com", { fetch: doFetch, now: new Date("2026-12-03T00:00:00Z") });
+  assert.equal(s.ok, true);
+  assert.equal(s.page.status, 200);
+  assert.equal(s.page.headers["set-cookie"], undefined, "only security headers are kept");
+  assert.equal(s.redirect.toHttps, true);
+  assert.equal(s.dns.dnssec, true);
+  assert.equal(s.email.dmarc, "quarantine");
+  assert.equal(s.email.spfAll, "~all");
+  assert.equal(s.sectxt, "missing");
+  for (const url of seen) {
+    const u = new URL(url);
+    assert.ok(u.hostname === "shop.com" || u.hostname === "www.shop.com" || u.hostname === "cloudflare-dns.com", `unexpected request to ${url}`);
+  }
+  assert.equal(score(s).total, 50 + 10 + 13 + 10 + 0);
+});
+
+test("the scanner never follows a redirect into a private network", async () => {
+  const doFetch = fakeFetch({
+    "https://evil.com/": { status: 302, headers: { location: "https://localhost/" } },
+    "http://evil.com/": { status: 302, headers: { location: "http://10.0.0.1/" } },
+    "https://evil.com/.well-known/security.txt": { status: 302, headers: { location: "https://169.254.169.254/" } },
+    "https://evil.com/security.txt": { status: 404 },
+  });
+  const s = await scan("evil.com", { fetch: doFetch });
+  assert.equal(s.page.error, "redirect-refused");
+  assert.equal(s.redirect.toHttps, false);
+  assert.equal(heard(s), false);
+});
+
+test("the API refuses other sites' pages and bad names", async () => {
+  const cross = await handleScan(new Request("https://urldisco.com/api/scan?domain=example.com", { headers: { "sec-fetch-site": "cross-site" } }), { cache: null });
+  assert.equal(cross.status, 403);
+  for (const d of ["localhost", "10.0.0.1", "foo.internal", "a.b.c.nip.io", "", "x".repeat(300) + ".com"]) {
+    const r = await handleScan(new Request(`https://urldisco.com/api/scan?domain=${encodeURIComponent(d)}`), { cache: null });
+    assert.equal(r.status, 400, d);
+  }
+  const post = await handleScan(new Request("https://urldisco.com/api/scan?domain=example.com", { method: "POST" }), { cache: null });
+  assert.equal(post.status, 405);
+});

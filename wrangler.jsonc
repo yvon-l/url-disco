@@ -1,0 +1,12 @@
+{
+  // The Worker answers /api/scan; everything else is the static site in site/.
+  "name": "url-disco",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": false }
+}
