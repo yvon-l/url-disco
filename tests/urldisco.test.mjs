@@ -162,7 +162,7 @@ test("the API refuses other sites' pages and bad names", async () => {
   assert.equal(post.status, 405);
 });
 
-test("the chart refresh visits each site at most once a week, three at a time", async () => {
+test("the chart refresh visits each site at most once a week, two at a time", async () => {
   const { refresh, due, chartFrom, load, WEEK } = await import("../worker/chart.js");
   const store = new Map();
   const kv = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
@@ -176,12 +176,14 @@ test("the chart refresh visits each site at most once a week, three at a time", 
   };
   const t0 = Date.parse("2026-12-03T00:00:00Z");
   let r = await refresh(kv, { now: t0, fetch: async (u) => ok(u), sites });
-  assert.equal(r.scanned.length, 3);
+  assert.equal(r.scanned.length, 2);
+  r = await refresh(kv, { now: t0 + 30000, fetch: async (u) => ok(u), sites });
+  assert.deepEqual(r.scanned, ["s3.com", "s4.com"]);
   r = await refresh(kv, { now: t0 + 60000, fetch: async (u) => ok(u), sites });
-  assert.deepEqual(r.scanned, ["s4.com", "s5.com"]);
+  assert.deepEqual(r.scanned, ["s5.com"]);
   r = await refresh(kv, { now: t0 + 120000, fetch: async (u) => ok(u), sites });
   assert.deepEqual(r.scanned, [], "nothing again within the week");
-  assert.equal(due(await load(kv), t0 + WEEK + 1, sites).length, 3);
+  assert.equal(due(await load(kv), t0 + WEEK + 1, sites).length, 2);
   const chart = chartFrom(await load(kv), sites);
   assert.equal(chart.checked, 5);
   assert.equal(chart.entries[0].rank, 1);

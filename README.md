@@ -14,7 +14,7 @@ Only what anyone can see from outside. Scored out of 100 with model UD-2026.1 ([
 
 ## The Top 40
 
-`data/sites.json` lists well-known EU and US company sites. A scheduled Worker run every two minutes checks the three sites whose saved check is oldest, but only once it's a week old, so each site gets one ordinary visit a week. The checks are kept in one Workers KV value and ranked when `/api/chart` is asked for. Only the best are shown, and sites that turned our visit away are never ranked.
+`data/sites.json` lists well-known EU and US company sites. A scheduled Worker run every two minutes checks the two sites whose saved check is oldest, but only once it's a week old, so each site gets one ordinary visit a week. The checks are kept in one Workers KV value and ranked when `/api/chart` is asked for. Only the best are shown, and sites that turned our visit away are never ranked.
 
 ## How it's built
 

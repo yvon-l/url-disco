@@ -51,6 +51,13 @@ export default {
       try { return await handleScan(request); }
       catch { return json(500, { ok: false, error: "internal" }); }
     }
+    // Moves the weekly refresh along now instead of waiting for the schedule.
+    // Safe to expose: it only ever checks chart sites that are a week stale,
+    // so however often it's called, each site still gets one visit a week.
+    if (url.pathname === "/api/chart/refresh") {
+      try { return json(200, { ok: true, ...(await refresh(env.CHART)) }); }
+      catch (e) { return json(500, { ok: false, error: "refresh", detail: String(e && e.message || e).slice(0, 200) }); }
+    }
     if (url.pathname === "/api/chart") {
       if (request.method !== "GET") return json(405, { ok: false, error: "method" });
       try {
@@ -60,7 +67,7 @@ export default {
     }
     return env.ASSETS.fetch(request);
   },
-  // Every few minutes: re-check up to three chart sites that are a week stale.
+  // Every few minutes: re-check up to two chart sites that are a week stale.
   async scheduled(_event, env, ctx) {
     ctx.waitUntil(refresh(env.CHART));
   },

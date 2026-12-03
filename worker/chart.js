@@ -1,5 +1,5 @@
 // The Top 40, kept fresh by Cloudflare itself. A scheduled run every few
-// minutes re-checks the three sites whose saves are oldest, but only once a
+// minutes re-checks the two sites whose saves are oldest, but only once a
 // site's last check is a week old, so each site gets one polite visit a week.
 // Everything lives in one KV value: { scans: { domain: scan }, updated }.
 import sitesFile from "../data/sites.json" with { type: "json" };
@@ -7,7 +7,7 @@ import { rank, MODEL } from "../site/src/score.js";
 import { scan } from "./scan.js";
 
 export const KEY = "chart-v1";
-export const PER_RUN = 3; // keeps each run under Cloudflare's subrequest limit
+export const PER_RUN = 2; // keeps each run under Cloudflare's subrequest limit
 export const WEEK = 7 * 24 * 60 * 60 * 1000;
 export const SITES = sitesFile.sites;
 
