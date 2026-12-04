@@ -6,18 +6,31 @@
 <title>URL Disco · every website has a groove</title>
 <meta name="description" content="Type a website and hear its security as a disco record. Free, no signup, and it tells you exactly what to fix.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="src/app.js"></script>
 </head>
 <body>
 <a class="skip" href="#site">Skip to the search</a>
 
-<header class="band top">
+
+<nav class="topnav" aria-label="Sections">
+  <div class="navwrap">
+    <a class="brand" href="./"><span class="ball" aria-hidden="true"></span>URL Disco</a>
+    <div class="navlinks">
+      <a href="#player" data-nav="player">Now spinning</a>
+      <a href="#remix" data-nav="remix">Remix booth</a>
+      <a href="#top40" data-nav="top40">Top 40</a>
+      <a href="#liner" data-nav="liner">How it works</a>
+      <a href="sites.html">All sites</a>
+    </div>
+  </div>
+</nav>
+
+<header class="band top" id="hero">
   <div class="wrap">
-    <div class="brand"><span class="ball" aria-hidden="true"></span>URL Disco</div>
     <h1>Every website has a <em>groove</em>.</h1>
-    <p class="lede">Type a site and it gets pressed as a disco record. Its name lookup, its trip across the world, its encryption, its email and the protections it sends each play a part. Secure sites fill the dance floor. Sloppy ones leave it half empty.</p>
+    <p class="lede">Type a site and it gets pressed as a disco record. Every security protection it has is an instrument in the band. Secure sites fill the dance floor. Sloppy ones leave it half empty.</p>
     <form class="play" id="form" novalidate>
       <label class="sr" for="site">Website</label>
       <input id="site" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="yourwebsite.com" maxlength="253">
@@ -25,36 +38,18 @@
     </form>
     <p class="status" id="status" role="status"></p>
     <p class="err" id="err" role="alert"></p>
+    <div class="picks" id="picks"></div>
+    <ol class="steps">
+      <li><a href="#player"><b>Drop the needle</b><span>Type any site. We check what anyone can see from outside: encryption, email rules, headers and more.</span></a></li>
+      <li><a href="#player"><b>Hear the groove</b><span>Each protection plays an instrument. Missing ones leave gaps you can hear and see on the dance floor.</span></a></li>
+      <li><a href="#remix"><b>Remix it</b><span>Switch on what's missing, hear the floor fill up, and copy the exact fix for the site.</span></a></li>
+      <li><a href="#top40"><b>See the charts</b><span>The Top 40 best-grooving EU and US companies, AI makers and security vendors, checked weekly.</span></a></li>
+    </ol>
   </div>
 </header>
 
-<section class="band chartband" aria-labelledby="chartTitle">
-  <div class="wrap">
-    <div class="chart-head">
-      <div>
-        <h2 class="section-title" id="chartTitle">The Top 40</h2>
-        <p class="lede">The best-grooving sites among well-known European and American companies, AI makers and security vendors. Press one to hear it.</p>
-      </div>
-      <div class="filters">
-        <div class="tabs" role="group" aria-label="Where they're from">
-          <button type="button" class="tab" data-region="all" aria-pressed="true">Everywhere</button>
-          <button type="button" class="tab" data-region="EU" aria-pressed="false">EU</button>
-          <button type="button" class="tab" data-region="US" aria-pressed="false">USA</button>
-        </div>
-        <div class="tabs" role="group" aria-label="What they do">
-          <button type="button" class="tab" data-kind="all" aria-pressed="true">Everyone</button>
-          <button type="button" class="tab" data-kind="company" aria-pressed="false">Big brands</button>
-          <button type="button" class="tab" data-kind="ai" aria-pressed="false">AI</button>
-          <button type="button" class="tab" data-kind="security" aria-pressed="false">Security</button>
-        </div>
-      </div>
-    </div>
-    <ol class="chart" id="chart"></ol>
-    <p class="chartnote"><span id="chartNote">Loading the chart…</span> <a href="sites.html">See every site we check</a>.</p>
-  </div>
-</section>
 
-<section class="band" aria-labelledby="songTitle">
+<section class="band" id="player" aria-labelledby="songTitle">
   <div class="wrap deck">
     <div class="fig"><canvas id="record" role="img" aria-label="A disco record drawn from the site's security setup"></canvas></div>
     <div>
@@ -81,7 +76,7 @@
   </div>
 </section>
 
-<section class="band" aria-labelledby="boothTitle">
+<section class="band" id="remix" aria-labelledby="boothTitle">
   <div class="wrap">
     <h2 class="section-title" id="boothTitle">The remix booth</h2>
     <p class="lede">Bring the missing instruments back. Switch them on, play the remix and hear the floor fill up. Below is what the site's owner would add to make it real, and how to add it safely.</p>
@@ -100,9 +95,35 @@
   </div>
 </section>
 
-<section class="band" aria-labelledby="linerTitle">
+<section class="band chartband" id="top40" aria-labelledby="chartTitle">
   <div class="wrap">
-    <h2 class="section-title" id="linerTitle">Liner notes</h2>
+    <div class="chart-head">
+      <div>
+        <h2 class="section-title" id="chartTitle">The Top 40</h2>
+        <p class="lede">The best-grooving sites among well-known European and American companies, AI makers and security vendors. Press one to hear it.</p>
+      </div>
+      <div class="filters">
+        <div class="tabs" role="group" aria-label="Where they're from">
+          <button type="button" class="tab" data-region="all" aria-pressed="true">Everywhere</button>
+          <button type="button" class="tab" data-region="EU" aria-pressed="false">EU</button>
+          <button type="button" class="tab" data-region="US" aria-pressed="false">USA</button>
+        </div>
+        <div class="tabs" role="group" aria-label="What they do">
+          <button type="button" class="tab" data-kind="all" aria-pressed="true">Everyone</button>
+          <button type="button" class="tab" data-kind="company" aria-pressed="false">Big brands</button>
+          <button type="button" class="tab" data-kind="ai" aria-pressed="false">AI</button>
+          <button type="button" class="tab" data-kind="security" aria-pressed="false">Security</button>
+        </div>
+      </div>
+    </div>
+    <ol class="chart" id="chart"></ol>
+    <p class="chartnote"><span id="chartNote">Loading the chart…</span> <a href="sites.html">See every site we check</a>.</p>
+  </div>
+</section>
+
+<section class="band" id="liner" aria-labelledby="linerTitle">
+  <div class="wrap">
+    <h2 class="section-title" id="linerTitle">How it works: the liner notes</h2>
     <div class="cards">
       <article class="card"><h3>Who are you?</h3><p class="k">Bass through an opening filter; strings join if signed</p><p>Your computer asks the internet's phone book where the site lives. DNSSEC signs those answers, so nobody can quietly swap in a fake address.</p><p class="why">Why it matters: a tampered lookup can land you on a fake site that looks real.</p></article>
       <article class="card"><h3>Long distance</h3><p class="k">Echo</p><p>How long the site took to answer our server. Light in fiber covers about 200,000 km a second, so even a perfect trip to the far side of the world takes around 200 ms there and back.</p><p class="why">This one is just for fun. It never changes the score.</p></article>

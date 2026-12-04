@@ -257,11 +257,39 @@ document.querySelectorAll("[data-kind]").forEach((b) => b.addEventListener("clic
   renderChart();
 }));
 
+// The hero's quick picks: this week's top three, one press to hear them.
+function renderPicks() {
+  const box = $("picks"); box.textContent = "";
+  const top = chart.entries.slice(0, 3);
+  if (!top.length) return;
+  box.append(el("span", { text: "Or play this week's top three:" }));
+  for (const e of top) {
+    box.append(el("button", { type: "button", class: "pick", text: `#${e.rank} ${e.name}`, onclick: () => {
+      load(e.scan, `From the chart, checked on ${e.scan.scannedAt.slice(0, 10)}. Type the name above to check it again live.`);
+      $("player").scrollIntoView({ behavior: "smooth", block: "start" });
+      spin(current.song, current.result.headers.states);
+    } }));
+  }
+}
+
+// Light up the nav link for the section on screen.
+const navLinks = [...document.querySelectorAll("[data-nav]")];
+const seen = new Map();
+const navObserver = new IntersectionObserver((list) => {
+  for (const e of list) seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+  let best = null, ratio = 0;
+  for (const [id, r] of seen) if (r > ratio) { best = id; ratio = r; }
+  navLinks.forEach((a) => a.setAttribute("aria-current", String(a.dataset.nav === best)));
+}, { threshold: [0, 0.15, 0.3, 0.5, 0.7] });
+navLinks.forEach((a) => { const sec = document.getElementById(a.dataset.nav); if (sec) navObserver.observe(sec); });
+navObserver.observe($("hero")); // no link of its own: nothing is highlighted at the top
+
 async function start() {
   try {
     const res = await fetch("/api/chart");
     chart = await res.json();
     renderChart();
+    renderPicks();
     const top = chart.entries[0];
     if (top) load(top.scan, `Number one on the chart, checked on ${top.scan.scannedAt.slice(0, 10)}. Press play.`);
     else $("songTitle").textContent = "Type a site above";
