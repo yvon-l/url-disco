@@ -2,14 +2,14 @@
 // changes a score: it only plays what score.js and the scan already decided.
 import { HEADER_RULES } from "./headers.js";
 
-// Which instrument each security header brings. The drums, guitar and piano
-// are real recorded stems (made with ElevenLabs Music); the drum stem is split
+// Which instrument each security header brings. The drums, bass,
+// synths and piano are real recorded stems (made with ElevenLabs Music); the drum stem is split
 // into kick, snare and hats with filters. Steps are only for lighting the floor.
 export const BAND = {
   hsts: { inst: "Four-on-the-floor kick", short: "Kick", col: "#ff3fa4", steps: [0, 4, 8, 12] },
   csp: { inst: "Snare and claps", short: "Claps", col: "#ffc83d", steps: [4, 12] },
   nosniff: { inst: "Open hi-hats", short: "Hi-hats", col: "#3de8ff", steps: [2, 6, 10, 14] },
-  frame: { inst: "Funk guitar", short: "Guitar", col: "#c6f35a", steps: [1, 3, 6, 9, 11, 14] },
+  frame: { inst: "Synth arpeggios", short: "Synths", col: "#c6f35a", steps: [0, 2, 4, 6, 8, 10, 12, 14] },
   referrer: { inst: "Electric piano", short: "Keys", col: "#b47bff", steps: [0, 3, 6, 10] },
   permissions: { inst: "String stabs", short: "Strings", col: "#ff8a3d", steps: [0, 6, 12] },
 };
@@ -70,9 +70,9 @@ const strings = (t, f, dur, vol = 0.05, detune = 12) => voice(t, f, dur, { vol, 
 const brass = (t, f, dur, vol = 0.08) => voice(t, f, dur, { vol, cut: 900, sweep: 1800, attack: 0.02, send: 0.2 });
 const sparkle = (t, f) => voice(t, f, 0.25, { type: "sine", vol: 0.05, cut: 9000, send: 0.5 });
 // The recorded stems: 34 s files whose seconds 2 to 34 are a seamless 16-bar loop.
-const STEMS = ["drums", "bass", "guitar", "piano", "vocals"];
-const LOOP_START = 2, LOOP_END = 34.0035; // 16 bars measured at 32.0035 s
-const LEVEL = { kick: 0.9, snare: 0.9, hats: 0.9, bass: 1.0, guitar: 1.7, piano: 1.4, vocals: 1.0 };
+const STEMS = ["drums", "bass", "synth", "piano", "vocals"];
+const LOOP_START = 2, LOOP_END = 33.9975; // 16 bars measured at 31.9975 s
+const LEVEL = { kick: 0.9, snare: 0.9, hats: 0.9, bass: 1.0, synth: 1.0, piano: 3.0, vocals: 0.9 };
 let buffers = null;
 let sources = [];
 
@@ -130,7 +130,7 @@ export async function play(song) {
     snare: layer(buffers.drums, t0, [["highpass", 160], ["lowpass", 3500]]),
     hats: layer(buffers.drums, t0, [["highpass", 3500]]),
     bass: layer(buffers.bass, t0),
-    guitar: layer(buffers.guitar, t0),
+    synth: layer(buffers.synth, t0),
     piano: layer(buffers.piano, t0),
     vocals: layer(buffers.vocals, t0),
   };
@@ -140,7 +140,7 @@ export async function play(song) {
     if (on("hsts")) open(L.kick, t, LEVEL.kick); else shut(L.kick, t);
     if (on("csp")) open(L.snare, t, LEVEL.snare); else shut(L.snare, t);
     if (on("nosniff")) open(L.hats, t, LEVEL.hats); else shut(L.hats, t);
-    if (on("frame")) open(L.guitar, t, LEVEL.guitar); else shut(L.guitar, t);
+    if (on("frame")) open(L.synth, t, LEVEL.synth); else shut(L.synth, t);
     if (on("referrer")) open(L.piano, t, LEVEL.piano); else shut(L.piano, t);
   };
   const stabs = (t, bars, chord) => {
