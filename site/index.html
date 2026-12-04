@@ -87,7 +87,7 @@
       </div>
       <details class="badgebox" id="badgeBox" hidden>
         <summary>Own this site? Get its badge</summary>
-        <p>Put this on your own pages. It shows this week's result from the chart and updates itself after each weekly check.</p>
+        <p>Show it off on your own pages. <span id="badgeNote"></span> Fix something, and the badge catches up by itself.</p>
         <p><img id="badgeImg" alt="" height="22"></p>
         <pre id="badgeCode"></pre>
         <div class="mix"><button class="btn ghost" type="button" id="badgeCopy">Copy the badge code</button><span class="np" id="badgeMsg" role="status"></span></div>
@@ -192,12 +192,12 @@
       </div>
       <div>
         <h3>How it's scored</h3>
-        <p>Model UD-2026.1, out of 100: security headers 50 (HeaderCheck's rules and weights), http:// redirected to https:// 10, email protection 20, DNSSEC 10, security.txt 10. Full details are in <a href="https://github.com/yvon-l/url-disco/blob/main/docs/scoring.md" target="_blank" rel="noopener noreferrer">docs/scoring.md</a>.</p>
+        <p>Model UD-2026.1, out of 100: security headers 50 (HeaderCheck's rules and weights), http:// redirected to https:// 10, email protection 20, DNSSEC 10, security.txt 10. Full details are in <a href="scoring.html">How it's scored</a>.</p>
         <p>The checks follow the <a href="https://owasp.org/www-project-secure-headers/" target="_blank" rel="noopener noreferrer">OWASP Secure Headers Project</a>, <a href="https://developer.mozilla.org/en-US/observatory/docs/tests_and_scoring" target="_blank" rel="noopener noreferrer">MDN's HTTP Observatory</a>, <a href="https://www.rfc-editor.org/rfc/rfc7489" target="_blank" rel="noopener noreferrer">RFC 7489 (DMARC)</a> and <a href="https://www.rfc-editor.org/rfc/rfc9116" target="_blank" rel="noopener noreferrer">RFC 9116 (security.txt)</a>.</p>
       </div>
       <div>
         <h3>What we see and keep</h3>
-        <p>When you drop the needle, our server visits that site's home page (over https and http), its security.txt, and asks Cloudflare's public DNS about it. That's the same as any visitor. We don't store or log what anyone looks up, and there's no account, cookie or tracking here.</p>
+        <p>When you drop the needle, our server visits that site's home page (over https and http), its security.txt, and asks Cloudflare's public DNS about it. That's the same as any visitor. We don't store or log what anyone looks up, and there's no account, cookie or tracking here. The one exception is badges: a site that shows our badge gets checked once a day, and that result is kept in Cloudflare's cache for a day so the badge loads fast.</p>
       </div>
     </div>
   </div>
@@ -222,7 +222,7 @@
       <a href="./#top40">Top 40</a>
       <a href="./#liner">How it works</a>
       <a href="sites.html">All sites</a>
-      <a href="https://github.com/yvon-l/url-disco/blob/main/docs/scoring.md" target="_blank" rel="noopener noreferrer">How it's scored</a>
+      <a href="scoring.html">How it's scored</a>
     </nav>
     <div class="sleeve-base">
       <span class="sleeve-mark">URL Disco</span>

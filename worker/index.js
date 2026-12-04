@@ -3,7 +3,7 @@
 import { cleanDomain } from "../site/src/domain.js";
 import { scan } from "./scan.js";
 import { load, refresh, chartFrom } from "./chart.js";
-import { badgeResponse } from "./badge.js";
+import { anyBadge } from "./badge.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -80,7 +80,7 @@ export default {
       let domain = null;
       try { domain = cleanDomain(decodeURIComponent(badge[1])); } catch { /* bad escape */ }
       if (!domain) return json(400, { ok: false, error: "bad-domain" });
-      try { return badgeResponse(chartFrom(await load(env.CHART)), domain); }
+      try { return await anyBadge(domain, { chart: chartFrom(await load(env.CHART)), cache: caches.default }); }
       catch { return json(500, { ok: false, error: "internal" }); }
     }
     return env.ASSETS.fetch(request);

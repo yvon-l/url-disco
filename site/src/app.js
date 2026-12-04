@@ -380,8 +380,10 @@ function showShare() {
   $("shareMsg").textContent = "";
   const d = current.scan.domain;
   const listed = chart?.sites?.some((x) => x.domain === d);
-  $("badgeBox").hidden = !listed;
-  if (!listed) return;
+  $("badgeBox").hidden = false;
+  $("badgeNote").textContent = listed
+    ? "It shows this site's result from the weekly chart and updates after each weekly check."
+    : "It checks this site once a day, the same way any visitor would, and shows the latest result.";
   const src = `${location.origin}/badge/${encodeURIComponent(d)}.svg`;
   $("badgeImg").src = `/badge/${encodeURIComponent(d)}.svg`;
   $("badgeImg").alt = `URL Disco badge for ${d}`;

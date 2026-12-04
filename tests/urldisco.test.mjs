@@ -226,17 +226,25 @@ test("the chart tracks weekly moves once sites are re-checked", async () => {
   assert.deepEqual(moveOf(50, { rank: null }), null);
 });
 
-test("badges only describe sites on our list and never start a check", async () => {
-  const { badgeResponse, badgeSvg } = await import("../worker/badge.js");
+test("badges use the chart for listed sites and a day-cached check for any other", async () => {
+  const { anyBadge, badgeSvg } = await import("../worker/badge.js");
   const chart = { entries: [{ domain: "a.com", total: 92, rank: 3 }], sites: [{ domain: "a.com" }, { domain: "b.com" }] };
-  const a = badgeResponse(chart, "a.com");
-  assert.equal(a.status, 200);
+  let checks = 0;
+  const check = async (d) => { checks++; return d === "mine.dev" ? facts({ domain: d }) : { ok: true, page: { status: 403, headers: {} } }; };
+  const store = new Map();
+  const cache = { match: async (r) => store.get(r.url)?.clone(), put: async (r, res) => { store.set(r.url, res); } };
+  const a = await anyBadge("a.com", { chart, cache, check });
+  assert.equal(checks, 0, "listed sites never set off a check");
   assert.match(a.headers.get("content-type"), /image\/svg\+xml/);
   assert.equal(a.headers.get("cross-origin-resource-policy"), "cross-origin");
   assert.match(await a.text(), /Floor&#39;s full · 92\/100/);
-  assert.equal(badgeResponse(chart, "b.com").status, 200, "listed but not heard");
-  assert.match(await badgeResponse(chart, "b.com").text(), /Not on the chart/);
-  assert.equal(badgeResponse(chart, "evil.com").status, 404);
+  const mine = await anyBadge("mine.dev", { chart, cache, check });
+  assert.equal(checks, 1);
+  assert.match(mine.headers.get("cache-control"), /max-age=86400/);
+  assert.match(await mine.text(), /\/100/);
+  await anyBadge("mine.dev", { chart, cache, check });
+  assert.equal(checks, 1, "the second view comes from the cache");
+  assert.match(await (await anyBadge("blocked.com", { chart, cache, check })).text(), /Couldn&#39;t check/);
   assert.doesNotMatch(badgeSvg({ total: 50, rank: 90 }), /<script/);
 });
 

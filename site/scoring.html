@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it's scored · URL Disco</title>
+<meta name="description" content="How URL Disco turns a website's public security setup into a score out of 100, and what it can and can't tell you.">
+<link rel="canonical" href="https://urldisco.com/scoring.html">
+<meta property="og:title" content="How URL Disco scores a website">
+<meta property="og:description" content="Five parts, 100 points, only what anyone can see from outside.">
+<meta property="og:url" content="https://urldisco.com/scoring.html">
+<meta property="og:image" content="https://urldisco.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/shrikhand-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<nav class="topnav" aria-label="Sections">
+  <div class="navwrap">
+    <a class="brand" href="./"><span class="ball" aria-hidden="true"></span>URL Disco</a>
+    <div class="navlinks">
+      <a href="./#player">Now spinning</a>
+      <a href="./#remix">Remix booth</a>
+      <a href="./#versus">Head to head</a>
+      <a href="./#top40">Top 40</a>
+      <a href="./#liner">How it works</a>
+      <a href="sites.html">All sites</a>
+    </div>
+  </div>
+</nav>
+<header class="band top" id="hero">
+  <div class="wrap">
+    <h1 class="title">How it's scored</h1>
+    <p class="lede">Model UD-2026.1. Every score is out of 100 and uses only what anyone can see from outside: the home page, its DNS, its email records and its security.txt. It isn't a full security review, and a low score doesn't mean a site has a hole in it.</p>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap prose">
+    <h2 class="section-title">The five parts</h2>
+    <div class="tablewrap"><table class="sites scoretable">
+      <thead><tr><th>Part</th><th>Points</th><th>How it's earned</th></tr></thead>
+      <tbody>
+        <tr><td>Security headers</td><td>50</td><td>The six headers <a href="https://github.com/yvon-l/headercheck/blob/main/docs/scoring-models.md" target="_blank" rel="noopener noreferrer">HeaderCheck</a> grades, weighted 4, 4, 3, 1, 1 and 1. A header only counts if its value actually protects something. The percentage is halved and rounded.</td></tr>
+        <tr><td>http:// goes to https://</td><td>10</td><td>Asking for http:// ends up at an https address within three redirects.</td></tr>
+        <tr><td>Email can't easily be faked</td><td>20</td><td>A DMARC policy of reject earns 15, quarantine 10, none 3. An SPF record ending in -all adds 5, or ~all adds 3.</td></tr>
+        <tr><td>Signed name lookups</td><td>10</td><td>Cloudflare's public resolver can validate the site's address with DNSSEC.</td></tr>
+        <tr><td>security.txt</td><td>10</td><td>Checked against RFC 9116. Set up correctly earns 10, works with gaps earns 5.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 class="section-title">Why headers count for half</h2>
+    <p>Headers are the part you, the visitor, feel. They decide what a page can load, whether it can be framed by another site, and whether your browser will ever fall back to plain http. They're also the part a site owner can fix in an afternoon. Email protection and DNSSEC matter too, which is why they're a third of the score between them, but they protect the domain more than the person reading the page. Reasonable people would weigh these differently, and if the model changes it gets a new name, so old scores stay comparable.</p>
+
+    <h2 class="section-title">Verdicts</h2>
+    <p><b>Floor's full</b> is 85 and up. <b>Half a floor</b> is 60 to 84. <b>Empty floor</b> is under 60.</p>
+
+    <h2 class="section-title">Sites we couldn't hear</h2>
+    <p>If a home page doesn't answer over https with a trusted certificate, answers with an error, or turns our visit away, there's no score. Those sites are never ranked, because we'd be grading a block page, not the site. Plenty of big sites block visits from cloud services on purpose. That's a choice, not a verdict.</p>
+
+    <h2 class="section-title">The weekly chart</h2>
+    <p>Each listed site gets one ordinary visit a week. The Top 40 only shows the top 40. Below that we list sites as checked, without ranking them out loud.</p>
+
+    <h2 class="section-title">Just for fun</h2>
+    <p>How long a site takes to answer sets the echo on the record. It never changes the score.</p>
+  </div>
+</main>
+<footer class="sleeve">
+  <div class="wrap">
+    <p class="sleeve-kicker">Side B</p>
+    <h2 class="sleeve-title">Credits</h2>
+    <dl class="credits">
+      <div><dt>Produced by</dt><dd><a href="https://kimberly-wood.com" target="_blank" rel="noopener noreferrer">K.Y. Wood</a>, as a tinkering project</dd></div>
+      <div><dt>Checks</dt><dd><a href="https://github.com/yvon-l/headercheck" target="_blank" rel="noopener noreferrer">HeaderCheck</a>, <a href="https://mailcheck.kimberly-wood.com" target="_blank" rel="noopener noreferrer">mailcheck</a>, <a href="https://securitytxt.kimberly-wood.com" target="_blank" rel="noopener noreferrer">securitytxt</a> and vendorcheck's safe-fetch guard</dd></div>
+      <div><dt>Stage</dt><dd>Cloudflare Workers, Workers KV and weekly scheduled runs, with lookups over Cloudflare's 1.1.1.1</dd></div>
+      <div><dt>Band</dt><dd>Instrument stems from ElevenLabs Music, mixed live in your browser with Web Audio</dd></div>
+      <div><dt>Lettering</dt><dd>Shrikhand, Monoton, Syne and IBM Plex Sans, open-licensed and served from this site</dd></div>
+      <div><dt>Left off the record</dt><dd>Frameworks, trackers, cookies and third-party scripts</dd></div>
+    </dl>
+    <nav class="sleeve-links" aria-label="More">
+      <a href="./#player">Now spinning</a>
+      <a href="./#remix">Remix booth</a>
+      <a href="./#versus">Head to head</a>
+      <a href="./#top40">Top 40</a>
+      <a href="./#liner">How it works</a>
+      <a href="sites.html">All sites</a>
+      <a href="scoring.html">How it's scored</a>
+    </nav>
+    <div class="sleeve-base">
+      <span class="sleeve-mark">URL Disco</span>
+      <p>A free experiment. Not a security audit, and the chart isn't an endorsement.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
