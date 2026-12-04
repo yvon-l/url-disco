@@ -195,3 +195,4 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 
 #fixCode.hint{color:var(--muted);font-style:italic}
 .btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){html{scroll-padding-top:118px}}

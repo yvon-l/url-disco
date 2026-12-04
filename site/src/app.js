@@ -190,6 +190,17 @@ function load(scan, note) {
 }
 
 // ---------- scanning ----------
+// Where a freshly checked site would land among this week's chart.
+function placing(domain, total) {
+  const others = (chart?.entries || []).filter((e) => e.domain !== domain);
+  if (!others.length) return "Scored with model UD-2026.1.";
+  const pos = 1 + others.filter((e) => e.total > total).length;
+  const of = others.length + 1;
+  return pos <= 40
+    ? `Next to this week's chart it would place #${pos} of ${of}, inside the Top 40.`
+    : `Next to this week's chart it would place #${pos} of ${of}. The Top 40 starts at ${others[Math.min(39, others.length - 1)].total}.`;
+}
+
 const ERRORS = { "bad-domain": "That isn't a public website name. Try something like example.com.", forbidden: "That request wasn't allowed.", internal: "Something went wrong on our side. Try again in a minute." };
 async function press(domain) {
   stop();
@@ -201,12 +212,14 @@ async function press(domain) {
     const data = await res.json();
     if (!data.ok) { $("err").textContent = ERRORS[data.error] || "That site couldn't be checked."; return; }
     if (!score(data).heard) {
-      $("err").textContent = `${domain} didn't let us in (${data.page.error || `it answered ${data.page.status}`}). Some sites turn away visits from cloud services, so there's nothing honest to play.`;
+      $("err").textContent = data.dns && data.dns.found === false && !data.dns.error
+        ? `We couldn't find ${domain}. Check the spelling, or try it with or without www.`
+        : `${domain} didn't let us in (${data.page.error || `it answered ${data.page.status}`}). Some sites turn away visits from cloud services, so there's nothing honest to play.`;
       return;
     }
-    load(data, `Checked just now. Facts from ${domain}'s public setup; scored with model UD-2026.1.`);
+    load(data, `Checked just now. ${placing(domain, score(data).total)}`);
     $("status").textContent = "";
-    $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("player").scrollIntoView({ behavior: "smooth", block: "start" });
     spin(current.song, current.result.headers.states);
   } catch {
     $("err").textContent = "Couldn't reach the checker. Check your connection and try again.";
@@ -228,7 +241,7 @@ $("remixBtn").addEventListener("click", () => {
   if (!current) return;
   const s = remixScan(current.scan, chosen), r = score(s);
   spin({ ...current.song, ...songOf(s, r) }, r.headers.states);
-  $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("player").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("copyBtn").addEventListener("click", async () => {
   if (!copyText) return;
@@ -244,7 +257,7 @@ function renderChart() {
   const list = $("chart"); list.textContent = "";
   const rows = chart.entries.filter((e) => (region === "all" || e.region === region) && (kind === "all" || e.category === kind)).slice(0, 40);
   rows.forEach((e, i) => {
-    const btn = el("button", { type: "button", class: "hit", onclick: () => { load(e.scan, `From the chart, checked on ${e.scan.scannedAt.slice(0, 10)}. Type the name above to check it again live.`); $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" }); spin(current.song, current.result.headers.states); } },
+    const btn = el("button", { type: "button", class: "hit", onclick: () => { load(e.scan, `From the chart, checked on ${e.scan.scannedAt.slice(0, 10)}. Type the name above to check it again live.`); $("player").scrollIntoView({ behavior: "smooth", block: "start" }); spin(current.song, current.result.headers.states); } },
       el("span", { class: "pos", text: String(i + 1) }),
       el("span", { class: "who" }, el("b", { text: e.name }), el("span", { text: `${e.domain} · ${e.country} · ${KIND[e.category] || ""}` })),
       el("span", { class: `tag ${e.verdict}`, text: String(e.total) }));
