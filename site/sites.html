@@ -11,12 +11,23 @@
 <script type="module" src="src/sites.js"></script>
 </head>
 <body>
+<nav class="topnav" aria-label="Sections">
+  <div class="navwrap">
+    <a class="brand" href="./"><span class="ball" aria-hidden="true"></span>URL Disco</a>
+    <div class="navlinks">
+      <a href="./#player">Now spinning</a>
+      <a href="./#remix">Remix booth</a>
+      <a href="./#versus">Head to head</a>
+      <a href="./#top40">Top 40</a>
+      <a href="./#liner">How it works</a>
+      <a href="sites.html" aria-current="page">All sites</a>
+    </div>
+  </div>
+</nav>
 <header class="band top">
   <div class="wrap">
-    <a class="back" href="./">← Back to the dance floor</a>
-    <div class="brand"><span class="ball" aria-hidden="true"></span>URL Disco</div>
     <h1>Every site we check</h1>
-    <p class="lede">Each week URL Disco checks the home page of every site below, once, the same way any visitor would. The best of them make the Top 40, and only those show a score here. Sites we couldn't hear, because they blocked our visit or didn't answer, are listed too, but never ranked.</p>
+    <p class="lede">Each week URL Disco checks the home page of every site below, once, the same way any visitor would. The best of them make the Top 40, and only those show a score here. Press a company to hear its record. Sites we couldn't hear, because they blocked our visit or didn't answer, are listed too, but never ranked.</p>
   </div>
 </header>
 <main class="band">
@@ -48,5 +59,32 @@
     <p class="note">The score uses model UD-2026.1, explained on the <a href="./#linerTitle">main page</a>. It covers only what anyone can see from outside, and isn't a full security review.</p>
   </div>
 </main>
+<footer class="sleeve">
+  <div class="wrap">
+    <p class="sleeve-kicker">Side B</p>
+    <h2 class="sleeve-title">Credits</h2>
+    <dl class="credits">
+      <div><dt>Produced by</dt><dd><a href="https://kimberly-wood.com" target="_blank" rel="noopener noreferrer">K.Y. Wood</a>, as a tinkering project</dd></div>
+      <div><dt>Checks</dt><dd><a href="https://github.com/yvon-l/headercheck" target="_blank" rel="noopener noreferrer">HeaderCheck</a>, <a href="https://mailcheck.kimberly-wood.com" target="_blank" rel="noopener noreferrer">mailcheck</a>, <a href="https://securitytxt.kimberly-wood.com" target="_blank" rel="noopener noreferrer">securitytxt</a> and vendorcheck's safe-fetch guard</dd></div>
+      <div><dt>Stage</dt><dd>Cloudflare Workers, Workers KV and weekly scheduled runs, with lookups over Cloudflare's 1.1.1.1</dd></div>
+      <div><dt>Band</dt><dd>Instrument stems from ElevenLabs Music, mixed live in your browser with Web Audio</dd></div>
+      <div><dt>Lettering</dt><dd>Shrikhand, Monoton, Syne and IBM Plex Sans, open-licensed and served from this site</dd></div>
+      <div><dt>Left off the record</dt><dd>Frameworks, trackers, cookies and third-party scripts</dd></div>
+    </dl>
+    <nav class="sleeve-links" aria-label="More">
+      <a href="./#player">Now spinning</a>
+      <a href="./#remix">Remix booth</a>
+      <a href="./#versus">Head to head</a>
+      <a href="./#top40">Top 40</a>
+      <a href="./#liner">How it works</a>
+      <a href="sites.html">All sites</a>
+      <a href="https://github.com/yvon-l/url-disco/blob/main/docs/scoring.md" target="_blank" rel="noopener noreferrer">How it's scored</a>
+    </nav>
+    <div class="sleeve-base">
+      <span class="sleeve-mark">URL Disco</span>
+      <p>A free experiment. Not a security audit, and the chart isn't an endorsement.</p>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

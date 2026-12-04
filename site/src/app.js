@@ -234,7 +234,10 @@ async function getScan(domain) {
 function noteFor(domain, scan, from) {
   if (from === "chart") {
     const e = chart.entries.find((x) => x.domain === domain);
-    return `#${e.rank} of ${chart.entries.length} on this week's chart, checked on ${scan.scannedAt.slice(0, 10)}.`;
+    // Only the Top 40 gets a position; below that we don't rank sites out loud.
+    return e.rank <= 40
+      ? `#${e.rank} in this week's Top 40, checked on ${scan.scannedAt.slice(0, 10)}.`
+      : `On this week's list, checked on ${scan.scannedAt.slice(0, 10)}.`;
   }
   return `Checked just now. ${placing(domain, score(scan).total)}`;
 }
@@ -433,7 +436,7 @@ $("saveBtn").addEventListener("click", async () => {
   g.strokeStyle = col; g.lineWidth = 3; g.beginPath(); g.roundRect(x, ly, lw, 58, 29); g.stroke();
   g.fillStyle = col; g.fillText(label, x + 24, ly + 40);
   const e = chart?.entries.find((y) => y.domain === scan.domain);
-  const line = e ? `#${e.rank} on this week's chart` : (chart?.entries?.length ? placing(scan.domain, result.total).replace("Next to this week's chart it would place", "Would place").replace(/\. The Top 40.*$/, ".") : "");
+  const line = e ? (e.rank <= 40 ? `#${e.rank} in this week's Top 40` : "") : (chart?.entries?.length ? placing(scan.domain, result.total).replace("Next to this week's chart it would place", "Would place").replace(/\. The Top 40.*$/, ".") : "");
   g.fillStyle = "#a9a1c9"; g.font = "600 24px 'IBM Plex Sans', sans-serif"; g.fillText(line, x, 440);
   g.fillStyle = "#f6f1ff"; g.font = "600 22px 'IBM Plex Sans', sans-serif"; g.fillText(`Hear yours at ${location.host}`, x, 560);
   c.toBlob((blob) => {

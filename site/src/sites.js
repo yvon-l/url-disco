@@ -31,7 +31,10 @@ function render() {
     // Only the Top 40 shows a score here; this page is a list, not a ranking of the rest.
     const top = s.heard && s.rank <= 40;
     const chart = top ? `#${s.rank} in the Top 40` : s.heard ? "Checked, not in the Top 40" : s.checkedOn ? `Couldn't hear it: ${why(s.reason)}` : "Not checked yet";
-    tr.append(td(s.name), td(s.domain), td(s.country), td(KIND[s.category] || ""),
+    // Every site we could hear has a record: its name opens it on the dance floor.
+    const name = td(s.heard ? "" : s.name);
+    if (s.heard) { const a = document.createElement("a"); a.href = `./?site=${encodeURIComponent(s.domain)}`; a.textContent = s.name; a.title = `Hear ${s.domain}`; name.append(a); }
+    tr.append(name, td(s.domain), td(s.country), td(KIND[s.category] || ""),
       td(chart, top || s.heard ? "" : s.checkedOn ? "away" : "wait"), td(top ? String(s.total) : "", "num"), td(s.checkedOn || ""));
     body.append(tr);
   }

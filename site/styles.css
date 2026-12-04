@@ -160,7 +160,7 @@ table.sites{width:100%;border-collapse:collapse;font-size:15px}
 .navlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .navlinks a{flex:none;color:var(--muted);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:999px;min-height:44px;display:inline-flex;align-items:center}
 .navlinks a:hover{color:var(--ink)}
-.navlinks a[aria-current="true"]{color:var(--bg);background:var(--gold)}
+.navlinks a[aria-current="true"],.navlinks a[aria-current="page"]{color:var(--bg);background:var(--gold)}
 html{scroll-padding-top:76px;scroll-behavior:smooth}
 @media(max-width:600px){.navwrap{justify-content:center}.navlinks{width:100%;justify-content:flex-start}}
 
@@ -241,3 +241,8 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 .mv.up{color:var(--lime)}
 .mv.down{color:var(--coral)}
 .mv.new{color:#1a0410;background:var(--gold);border-radius:999px;padding:2px 6px}
+.sleeve-links{margin-top:32px;display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:600}
+.sleeve-links a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.sleeve-links a:hover{color:var(--cyan);border-color:var(--cyan)}
+table.sites td a{color:var(--ink);font-weight:600}
+table.sites td a:hover{color:var(--cyan)}
