@@ -1,0 +1,7 @@
+# Found a security problem with URL Disco? Thank you. Please report it
+# privately through GitHub so it can be fixed before anyone else sees it.
+Contact: https://github.com/yvon-l/url-disco/security/advisories/new
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://urldisco.com/.well-known/security.txt
+Policy: https://github.com/yvon-l/url-disco/blob/main/SECURITY.md

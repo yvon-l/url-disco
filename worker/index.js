@@ -11,7 +11,11 @@ const JSON_HEADERS = {
   "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
   "cross-origin-resource-policy": "same-origin",
   "referrer-policy": "no-referrer",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
 };
+// The one public address. www and the workers.dev address send people here,
+// so search engines see a single site.
+const HOME = "urldisco.com";
 const CACHE_SECONDS = 600;
 
 function json(status, body, extra = {}) {
@@ -48,6 +52,10 @@ export async function handleScan(request, deps = {}) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.hostname !== HOME && url.hostname !== "localhost" && url.hostname !== "127.0.0.1") {
+      url.hostname = HOME; url.protocol = "https:"; url.port = "";
+      return new Response(null, { status: 301, headers: { location: url.toString(), "strict-transport-security": JSON_HEADERS["strict-transport-security"] } });
+    }
     if (url.pathname === "/api/scan") {
       try { return await handleScan(request); }
       catch { return json(500, { ok: false, error: "internal" }); }

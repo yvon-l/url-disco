@@ -3,6 +3,9 @@
   "name": "url-disco",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-01",
+  // Only https://urldisco.com serves the site; no workers.dev or preview copies.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./site",
     "binding": "ASSETS",
