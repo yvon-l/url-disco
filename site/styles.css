@@ -192,3 +192,6 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 .sleeve-base{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
 .sleeve-mark{font:400 22px/1 Monoton,Syne,system-ui,sans-serif;color:var(--pink);letter-spacing:.04em}
 .sleeve-base p{margin:0;font-size:14px}
+
+#fixCode.hint{color:var(--muted);font-style:italic}
+.btn:disabled{opacity:.45;cursor:not-allowed}

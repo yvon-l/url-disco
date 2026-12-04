@@ -25,6 +25,7 @@ function el(tag, attrs = {}, ...kids) {
 let chart = null;
 let current = null; // { scan, result, song }
 let chosen = [];
+let copyText = "";
 let angle = 0;
 let raf = 0;
 let live = { sections: null, active: null, step: -1, prog: 0, level: 0, song: null };
@@ -116,7 +117,14 @@ function buildBooth() {
       el("span", { class: "dot" }), el("span", {}, el("span", { class: "kn", text: k.name }), el("span", { class: "kd", text: k.sub }))));
   }
   const { lines, notes } = fixesFor(scan.domain, chosen);
-  $("fixCode").textContent = lines.length ? lines.join("\n") : "# Switch on a missing instrument to see what to add";
+  const steps = notes.map(([h, t]) => `# ${h}: ${t}`);
+  copyText = lines.length || steps.length ? [...lines, ...(lines.length && steps.length ? [""] : []), ...steps].join("\n") : "";
+  const pre = $("fixCode");
+  pre.textContent = lines.length ? lines.join("\n") : chosen.length ? "No lines to paste for these. The steps are below." : "Switch on a missing instrument to see what to add.";
+  pre.classList.toggle("hint", !lines.length);
+  $("copyBtn").disabled = !copyText;
+  $("copyBtn").textContent = lines.length ? "Copy the lines and steps" : "Copy the steps";
+  $("copyMsg").textContent = "";
   const ul = $("fixNotes"); ul.textContent = "";
   for (const [h, t] of notes) ul.append(el("li", {}, el("b", { text: `${h}: ` }), t));
   const remixed = score(remixScan(scan, chosen));
@@ -223,7 +231,8 @@ $("remixBtn").addEventListener("click", () => {
   $("songTitle").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 $("copyBtn").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("fixCode").textContent); $("copyMsg").textContent = "Copied. Test on a copy of your site first."; }
+  if (!copyText) return;
+  try { await navigator.clipboard.writeText(copyText); $("copyMsg").textContent = "Copied. Test on a copy of your site first."; }
   catch { $("copyMsg").textContent = "Copy was blocked. Select the lines and copy them by hand."; }
 });
 
