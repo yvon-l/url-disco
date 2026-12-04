@@ -11,7 +11,7 @@ export const BAND = {
   csp: { inst: "Snare and claps", short: "Claps", col: "#ffc83d", steps: [4, 12] },
   nosniff: { inst: "Open hi-hats", short: "Hi-hats", col: "#3de8ff", steps: [2, 6, 10, 14] },
   frame: { inst: "Funk guitar", short: "Guitar", col: "#c6f35a", steps: [1, 3, 6, 9, 11, 14] },
-  referrer: { inst: "Keys", short: "Keys", col: "#b47bff", steps: [0, 3, 6, 10] },
+  referrer: { inst: "Soaring violins", short: "Violins", col: "#b47bff", steps: [0, 3, 6, 10] },
   permissions: { inst: "Strings and horns", short: "Strings", col: "#ff8a3d", steps: [0, 6, 12] },
 };
 export const ROWS = HEADER_RULES.map((r) => r.key);
@@ -29,8 +29,8 @@ export const TRACKS = [
 export function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 export const BPM = 120;
 
-// The band: looped stems whose seconds LOOP_START to LOOP_END are a seamless 16 bars.
-// band.json says which files exist, where the loop sits and how loud each is.
+// The band: looped stems whose seconds loopStart to loopEnd are a seamless 16 bars.
+// audio/band.json maps each layer to a stem file (and filter), with its level.
 let ac, master, bus, tone, delay, fb, wet, analyser, levelBuf;
 let band = null;
 let buffers = null;
@@ -71,11 +71,11 @@ export async function loadBand(onProgress) {
     if (!res.ok) throw new Error("band");
     band = await res.json();
   }
-  const names = Object.keys(band.files);
+  const names = [...new Set(Object.values(band.layers).map((l) => l.file))];
   const out = {};
   let done = 0;
   await Promise.all(names.map(async (name) => {
-    const res = await fetch(`audio/${band.files[name]}`);
+    const res = await fetch(`audio/${name}`);
     if (!res.ok) throw new Error("audio");
     out[name] = await ac.decodeAudioData(await res.arrayBuffer());
     done++; if (onProgress) onProgress(done, names.length);
@@ -89,20 +89,22 @@ function stopSources(at = 0) {
   sources = [];
 }
 
-// One looping layer that starts in sync with the others and stays silent
-// until its gain opens. A missing stem is a silent layer.
-function layer(name, t0, filter) {
+// One looping layer from band.json: a stem file, optionally filtered to one
+// part of it, starting in sync with the others and silent until its gain opens.
+// A layer the style doesn't have is silent.
+function layer(name, t0) {
   const g = ac.createGain(); g.gain.value = 0; g.connect(bus);
-  const buffer = buffers[name];
+  const spec = band.layers[name];
+  const buffer = spec && buffers[spec.file];
   if (!buffer) return { src: null, g, level: 0 };
   const src = ac.createBufferSource();
   src.buffer = buffer; src.loop = true; src.loopStart = band.loopStart; src.loopEnd = band.loopEnd;
   let node = src;
-  for (const [type, freq] of filter || []) { const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 0.7; node.connect(f); node = f; }
+  for (const [type, freq] of spec.filter || []) { const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 0.7; node.connect(f); node = f; }
   node.connect(g);
   src.start(t0, band.loopStart);
   sources.push(src);
-  return { src, g, level: band.levels[name] ?? 1 };
+  return { src, g, level: spec.level ?? 1 };
 }
 const open = (l, t, scale = 1) => { l.g.gain.setTargetAtTime(l.level * scale, t, 0.02); };
 const shut = (l, t, slow = 0.03) => { l.g.gain.setTargetAtTime(0, t, slow); };
@@ -120,14 +122,7 @@ export async function play(song) {
   const b = 60 / BPM, bar = 4 * b, step = b / 4;
   const on = (k) => song.states[k] === "ok";
   const t0 = now0 + 0.25;
-  const drums = band.levels.drums ?? 1;
-  const L = {
-    kick: { ...layer("drums", t0, [["lowpass", 160]]), level: drums },
-    snare: { ...layer("drums", t0, [["highpass", 160], ["lowpass", 3500]]), level: drums },
-    hats: { ...layer("drums", t0, [["highpass", 3500]]), level: drums },
-    bass: layer("bass", t0), lead: layer("lead", t0), keys: layer("keys", t0),
-    strings: layer("strings", t0), vocals: layer("vocals", t0),
-  };
+  const L = Object.fromEntries(["kick", "snare", "hats", "bass", "lead", "keys", "strings", "vocals"].map((n) => [n, layer(n, t0)]));
   // Only the instruments the headers earned.
   const groove = (t) => {
     open(L.bass, t);
@@ -155,7 +150,7 @@ export async function play(song) {
   open(L.hats, t, 0.7);
   t += bar;
 
-  // 3. Secret handshake: kick and keys. Leaving http:// open pulls the keys out of tune.
+  // 3. Secret handshake: kick and violins. Leaving http:// open pulls the violins out of tune.
   sec.push({ id: "shake", start: t });
   shut(L.strings, t); shut(L.hats, t);
   if (on("hsts")) open(L.kick, t);

@@ -1,7 +1,73 @@
 {
-  "style": "synth",
-  "loopStart": 2,
-  "loopEnd": 33.9975,
-  "files": { "drums": "drums.mp3", "bass": "bass.mp3", "lead": "lead.mp3", "keys": "keys.mp3", "vocals": "vocals.mp3" },
-  "levels": { "drums": 0.9, "bass": 1.0, "lead": 1.0, "keys": 3.0, "strings": 1.0, "vocals": 0.9 }
+ "style": "orchestral",
+ "loopStart": 2,
+ "loopEnd": 33.999,
+ "layers": {
+  "kick": {
+   "file": "drums.mp3",
+   "filter": [
+    [
+     "lowpass",
+     160
+    ]
+   ],
+   "level": 1.0
+  },
+  "snare": {
+   "file": "drums.mp3",
+   "filter": [
+    [
+     "highpass",
+     160
+    ],
+    [
+     "lowpass",
+     3500
+    ]
+   ],
+   "level": 1.0
+  },
+  "hats": {
+   "file": "drums.mp3",
+   "filter": [
+    [
+     "highpass",
+     3500
+    ]
+   ],
+   "level": 1.0
+  },
+  "bass": {
+   "file": "bass.mp3",
+   "level": 0.9
+  },
+  "lead": {
+   "file": "guitar.mp3",
+   "level": 1.6
+  },
+  "keys": {
+   "file": "other.mp3",
+   "filter": [
+    [
+     "highpass",
+     1500
+    ]
+   ],
+   "level": 1.6
+  },
+  "strings": {
+   "file": "other.mp3",
+   "filter": [
+    [
+     "lowpass",
+     1500
+    ]
+   ],
+   "level": 1.4
+  },
+  "vocals": {
+   "file": "vocals.mp3",
+   "level": 1.8
+  }
+ }
 }
