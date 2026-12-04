@@ -1,0 +1,7 @@
+{
+  "style": "synth",
+  "loopStart": 2,
+  "loopEnd": 33.9975,
+  "files": { "drums": "drums.mp3", "bass": "bass.mp3", "lead": "lead.mp3", "keys": "keys.mp3", "vocals": "vocals.mp3" },
+  "levels": { "drums": 0.9, "bass": 1.0, "lead": 1.0, "keys": 3.0, "strings": 1.0, "vocals": 0.9 }
+}

@@ -27,10 +27,10 @@ const HEADER_FIX = {
 export function knobsFor(scan, states) {
   const k = [];
   for (const r of HEADER_RULES) if (states[r.key] !== "ok") k.push({ id: r.key, name: HEADER_FIX[r.key].name, sub: `${BAND[r.key].inst}. ${HEADER_FIX[r.key].what}` });
-  if (!scan.redirect.toHttps) k.push({ id: "redirect", name: "Lock the side door", sub: "Brass answers in key. Sends anyone who types http:// to the encrypted site." });
+  if (!scan.redirect.toHttps) k.push({ id: "redirect", name: "Lock the side door", sub: "The keys come back in tune. Sends anyone who types http:// to the encrypted site." });
   if (scan.email.dmarc !== "reject") k.push({ id: "email", name: "Stop impersonators", sub: "The backing singer comes in tune. Mail servers refuse email that fakes your domain." });
-  if (!scan.dns.dnssec) k.push({ id: "dnssec", name: "Sign the name lookups", sub: "Sparkles on the intro. Nobody can quietly swap your site's address." });
-  if (scan.sectxt !== "good") k.push({ id: "sectxt", name: "Leave a note for the band", sub: "The encore plays. Researchers who find a problem know how to reach you." });
+  if (!scan.dns.dnssec) k.push({ id: "dnssec", name: "Sign the name lookups", sub: "Strings join the intro. Nobody can quietly swap your site's address." });
+  if (scan.sectxt !== "good") k.push({ id: "sectxt", name: "Leave a note for the band", sub: "The singers come back for an encore. Researchers who find a problem know how to reach you." });
   return k;
 }
 
