@@ -3,9 +3,8 @@
 
 Two steps, so you only pay to split the version you like:
 
-  python3 -I make_stems.py compose        makes three styles to listen to:
-                                          disco-orchestral.mp3, disco-synth.mp3,
-                                          disco-newwave.mp3
+  python3 -I make_stems.py compose        makes every style to listen to
+  python3 -I make_stems.py compose NAME   makes just one, e.g. compose express
   python3 -I make_stems.py split FILE     splits the one you pick into
                                           instrument tracks: FILE-stems.zip
 
@@ -42,6 +41,13 @@ STYLES = {
         " a four-on-the-floor kick, crisp off-beat hi-hats and claps, shimmering arpeggiated synthesizers, sweeping strings,"
         " and a breathy, soaring wordless female vocal holding long echoing 'aah' notes."
     ),
+    "express": (
+        "Mid-tempo, bittersweet orchestral disco-pop with a late-night travelling feel. A chugging, train-like"
+        " eighth-note rhythm on muted guitar and hi-hats over a steady four-on-the-floor kick and handclaps, a rubbery,"
+        " melodic bass guitar with slides, bright acoustic piano doubling the chords, a real string section playing"
+        " short syncopated stabs and long sweeping counter-melodies, stacked falsetto male harmonies and a vocoder"
+        " 'ooh' choir, and chord changes that lift from minor into major. Warm analog tape sound with rich reverb."
+    ),
     "newwave": (
         "Cool new-wave disco. A tight, ticking drum-machine-style four-on-the-floor beat, a bubbling synth bass with a"
         " funky bass guitar, clean chorused electric guitar arpeggios, glassy electric piano and warm synth pads,"
@@ -67,9 +73,13 @@ def ask_key():
     return key
 
 
-def compose():
+def compose(only=None):
+    if only and only not in STYLES:
+        sys.exit(f"Unknown style {only}. Pick one of: {', '.join(STYLES)}")
     key = ask_key()
     for name, style in STYLES.items():
+        if only and name != only:
+            continue
         print(f"Composing the {name} version. This can take a minute or two...")
         body = json.dumps({"prompt": style + COMMON, "music_length_ms": 64000, "model_id": "music_v2_5"}).encode()
         audio = call(f"{API}?output_format=mp3_44100_128", body,
@@ -78,7 +88,7 @@ def compose():
         with open(out, "wb") as f:
             f.write(audio)
         print(f"Saved {out}")
-    print("Done. Listen to all three, then split your favorite with:  python3 -I make_stems.py split disco-NAME.mp3")
+    print("Done. Listen, then split your favorite with:  python3 -I make_stems.py split disco-NAME.mp3")
 
 
 def split(path):
@@ -106,8 +116,8 @@ def split(path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 2 and sys.argv[1] == "compose":
-        compose()
+    if len(sys.argv) in (2, 3) and sys.argv[1] == "compose":
+        compose(sys.argv[2] if len(sys.argv) == 3 else None)
     elif len(sys.argv) == 3 and sys.argv[1] == "split":
         split(sys.argv[2])
     else:
