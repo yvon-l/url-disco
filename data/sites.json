@@ -1134,6 +1134,244 @@
    "country": "US",
    "region": "NA",
    "category": "travel"
+  },
+  {
+   "name": "The New York Times",
+   "domain": "nytimes.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "The Washington Post",
+   "domain": "washingtonpost.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "The Wall Street Journal",
+   "domain": "wsj.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "CNN",
+   "domain": "cnn.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "Fox News",
+   "domain": "foxnews.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "NBC News",
+   "domain": "nbcnews.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "Associated Press",
+   "domain": "apnews.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "NPR",
+   "domain": "npr.org",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "Bloomberg",
+   "domain": "bloomberg.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "USA Today",
+   "domain": "usatoday.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "Politico",
+   "domain": "politico.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "Axios",
+   "domain": "axios.com",
+   "country": "US",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "The Globe and Mail",
+   "domain": "theglobeandmail.com",
+   "country": "CA",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "CBC",
+   "domain": "cbc.ca",
+   "country": "CA",
+   "region": "NA",
+   "category": "news"
+  },
+  {
+   "name": "Reuters",
+   "domain": "reuters.com",
+   "country": "GB",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "BBC",
+   "domain": "bbc.co.uk",
+   "country": "GB",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "The Guardian",
+   "domain": "theguardian.com",
+   "country": "GB",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "Financial Times",
+   "domain": "ft.com",
+   "country": "GB",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "The Economist",
+   "domain": "economist.com",
+   "country": "GB",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "Le Monde",
+   "domain": "lemonde.fr",
+   "country": "FR",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "Der Spiegel",
+   "domain": "spiegel.de",
+   "country": "DE",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "Die Zeit",
+   "domain": "zeit.de",
+   "country": "DE",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "FAZ",
+   "domain": "faz.net",
+   "country": "DE",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "El País",
+   "domain": "elpais.com",
+   "country": "ES",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "Corriere della Sera",
+   "domain": "corriere.it",
+   "country": "IT",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "NOS",
+   "domain": "nos.nl",
+   "country": "NL",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "DR",
+   "domain": "dr.dk",
+   "country": "DK",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "SVT",
+   "domain": "svt.se",
+   "country": "SE",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "Yle",
+   "domain": "yle.fi",
+   "country": "FI",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "VRT",
+   "domain": "vrt.be",
+   "country": "BE",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "Euronews",
+   "domain": "euronews.com",
+   "country": "FR",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "The Irish Times",
+   "domain": "irishtimes.com",
+   "country": "IE",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "NZZ",
+   "domain": "nzz.ch",
+   "country": "CH",
+   "region": "EU",
+   "category": "news"
+  },
+  {
+   "name": "Aftenposten",
+   "domain": "aftenposten.no",
+   "country": "NO",
+   "region": "EU",
+   "category": "news"
   }
  ]
 }

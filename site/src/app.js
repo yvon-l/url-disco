@@ -294,7 +294,7 @@ $("copyBtn").addEventListener("click", async () => {
 // ---------- the chart ----------
 let region = "all";
 let kind = "all";
-const KIND = { finance: "Money", shopping: "Shopping", travel: "Travel", tech: "Tech and cloud", ai: "AI", security: "Security", privacy: "Privacy", brand: "Big brand" };
+const KIND = { finance: "Money", shopping: "Shopping", travel: "Travel", tech: "Tech and cloud", ai: "AI", security: "Security", privacy: "Privacy", news: "News", brand: "Big brand" };
 function moveBadge(m) {
   if (!m) return el("span", { class: "mv" });
   if (m.kind === "new") return el("span", { class: "mv new", title: "New in the Top 40 this week" }, "New");
