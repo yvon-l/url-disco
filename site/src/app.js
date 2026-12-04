@@ -230,7 +230,7 @@ $("copyBtn").addEventListener("click", async () => {
 // ---------- the chart ----------
 let region = "all";
 let kind = "all";
-const KIND = { company: "Big brands", ai: "AI", security: "Security" };
+const KIND = { finance: "Money", shopping: "Shopping", travel: "Travel", tech: "Tech and cloud", ai: "AI", security: "Security", privacy: "Privacy", brand: "Big brand" };
 function renderChart() {
   const list = $("chart"); list.textContent = "";
   const rows = chart.entries.filter((e) => (region === "all" || e.region === region) && (kind === "all" || e.category === kind)).slice(0, 40);

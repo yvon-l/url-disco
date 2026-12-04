@@ -178,3 +178,8 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 .top .brand{margin-bottom:24px}
 .status:empty,.err:empty{min-height:0;margin:0}
 .play+.status{margin-top:14px}
+.foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px 40px}
+.foot h3{font-size:16px;color:var(--ink);margin-bottom:6px}
+.foot ul{margin:0;padding-left:18px}
+.foot li{margin-top:4px}
+.made{font:400 20px Shrikhand,Syne,system-ui,sans-serif;color:var(--ink);margin-bottom:6px}

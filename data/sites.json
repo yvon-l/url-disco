@@ -1,551 +1,551 @@
 {
- "note": "Sites checked weekly for the chart: well-known EU and US companies, plus AI and security software companies. Home page domains only.",
+ "note": "Sites checked weekly for the chart: well-known companies from Europe and North America, by what they do. Home page domains only.",
  "sites": [
   {
    "name": "Apple",
    "domain": "apple.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Microsoft",
    "domain": "microsoft.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Google",
    "domain": "google.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Amazon",
    "domain": "amazon.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "shopping"
   },
   {
    "name": "Meta",
    "domain": "meta.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Netflix",
    "domain": "netflix.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "GitHub",
    "domain": "github.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "PayPal",
    "domain": "paypal.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "finance"
   },
   {
    "name": "Stripe",
    "domain": "stripe.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "finance"
   },
   {
    "name": "Salesforce",
    "domain": "salesforce.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Adobe",
    "domain": "adobe.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Cloudflare",
    "domain": "cloudflare.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "NVIDIA",
    "domain": "nvidia.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "IBM",
    "domain": "ibm.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Oracle",
    "domain": "oracle.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Intel",
    "domain": "intel.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Walmart",
    "domain": "walmart.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "shopping"
   },
   {
    "name": "Target",
    "domain": "target.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "shopping"
   },
   {
    "name": "JPMorgan Chase",
    "domain": "chase.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "finance"
   },
   {
    "name": "Bank of America",
    "domain": "bankofamerica.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "finance"
   },
   {
    "name": "Wells Fargo",
    "domain": "wellsfargo.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "finance"
   },
   {
    "name": "American Express",
    "domain": "americanexpress.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "finance"
   },
   {
    "name": "Visa",
    "domain": "visa.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "finance"
   },
   {
    "name": "Mastercard",
    "domain": "mastercard.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "finance"
   },
   {
    "name": "Nike",
    "domain": "nike.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "shopping"
   },
   {
    "name": "Starbucks",
    "domain": "starbucks.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "brand"
   },
   {
    "name": "Disney",
    "domain": "disney.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "brand"
   },
   {
    "name": "Uber",
    "domain": "uber.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "travel"
   },
   {
    "name": "Airbnb",
    "domain": "airbnb.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "travel"
   },
   {
    "name": "LinkedIn",
    "domain": "linkedin.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Dropbox",
    "domain": "dropbox.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Zoom",
    "domain": "zoom.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "Okta",
    "domain": "okta.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Coca-Cola",
    "domain": "coca-cola.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "brand"
   },
   {
    "name": "Pfizer",
    "domain": "pfizer.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "brand"
   },
   {
    "name": "Johnson & Johnson",
    "domain": "jnj.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "brand"
   },
   {
    "name": "Delta",
    "domain": "delta.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "travel"
   },
   {
    "name": "Ford",
    "domain": "ford.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "brand"
   },
   {
    "name": "Tesla",
    "domain": "tesla.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "brand"
   },
   {
    "name": "Verizon",
    "domain": "verizon.com",
    "country": "US",
-   "region": "US",
-   "category": "company"
+   "region": "NA",
+   "category": "tech"
   },
   {
    "name": "SAP",
    "domain": "sap.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "tech"
   },
   {
    "name": "Siemens",
    "domain": "siemens.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "Spotify",
    "domain": "spotify.com",
    "country": "SE",
    "region": "EU",
-   "category": "company"
+   "category": "tech"
   },
   {
    "name": "ING",
    "domain": "ing.com",
    "country": "NL",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "BNP Paribas",
    "domain": "bnpparibas.com",
    "country": "FR",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "Deutsche Bank",
    "domain": "db.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "Santander",
    "domain": "santander.com",
    "country": "ES",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "Adyen",
    "domain": "adyen.com",
    "country": "NL",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "Klarna",
    "domain": "klarna.com",
    "country": "SE",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "Booking.com",
    "domain": "booking.com",
    "country": "NL",
    "region": "EU",
-   "category": "company"
+   "category": "travel"
   },
   {
    "name": "ASML",
    "domain": "asml.com",
    "country": "NL",
    "region": "EU",
-   "category": "company"
+   "category": "tech"
   },
   {
    "name": "Philips",
    "domain": "philips.com",
    "country": "NL",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "Nokia",
    "domain": "nokia.com",
    "country": "FI",
    "region": "EU",
-   "category": "company"
+   "category": "tech"
   },
   {
    "name": "Ericsson",
    "domain": "ericsson.com",
    "country": "SE",
    "region": "EU",
-   "category": "company"
+   "category": "tech"
   },
   {
    "name": "LEGO",
    "domain": "lego.com",
    "country": "DK",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "IKEA",
    "domain": "ikea.com",
    "country": "SE",
    "region": "EU",
-   "category": "company"
+   "category": "shopping"
   },
   {
    "name": "Zalando",
    "domain": "zalando.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "shopping"
   },
   {
    "name": "N26",
    "domain": "n26.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "Airbus",
    "domain": "airbus.com",
    "country": "FR",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "TotalEnergies",
    "domain": "totalenergies.com",
    "country": "FR",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "LVMH",
    "domain": "lvmh.com",
    "country": "FR",
    "region": "EU",
-   "category": "company"
+   "category": "shopping"
   },
   {
    "name": "BMW",
    "domain": "bmw.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "Mercedes-Benz",
    "domain": "mercedes-benz.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "Volkswagen",
    "domain": "volkswagen.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "Allianz",
    "domain": "allianz.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "AXA",
    "domain": "axa.com",
    "country": "FR",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "Deutsche Telekom",
    "domain": "telekom.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "tech"
   },
   {
    "name": "Orange",
    "domain": "orange.com",
    "country": "FR",
    "region": "EU",
-   "category": "company"
+   "category": "tech"
   },
   {
    "name": "Ryanair",
    "domain": "ryanair.com",
    "country": "IE",
    "region": "EU",
-   "category": "company"
+   "category": "travel"
   },
   {
    "name": "Lufthansa",
    "domain": "lufthansa.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "travel"
   },
   {
    "name": "KPN",
    "domain": "kpn.com",
    "country": "NL",
    "region": "EU",
-   "category": "company"
+   "category": "tech"
   },
   {
    "name": "adidas",
    "domain": "adidas.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "shopping"
   },
   {
    "name": "Novo Nordisk",
    "domain": "novonordisk.com",
    "country": "DK",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "Bosch",
    "domain": "bosch.com",
    "country": "DE",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "Inditex",
    "domain": "inditex.com",
    "country": "ES",
    "region": "EU",
-   "category": "company"
+   "category": "shopping"
   },
   {
    "name": "Heineken",
    "domain": "theheinekencompany.com",
    "country": "NL",
    "region": "EU",
-   "category": "company"
+   "category": "brand"
   },
   {
    "name": "Revolut",
    "domain": "revolut.com",
    "country": "LT",
    "region": "EU",
-   "category": "company"
+   "category": "finance"
   },
   {
    "name": "Bolt",
    "domain": "bolt.eu",
    "country": "EE",
    "region": "EU",
-   "category": "company"
+   "category": "travel"
   },
   {
    "name": "Mistral AI",
@@ -558,84 +558,84 @@
    "name": "OpenAI",
    "domain": "openai.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Anthropic",
    "domain": "anthropic.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Perplexity",
    "domain": "perplexity.ai",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Hugging Face",
    "domain": "huggingface.co",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Databricks",
    "domain": "databricks.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Scale AI",
    "domain": "scale.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Together AI",
    "domain": "together.ai",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Groq",
    "domain": "groq.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Replit",
    "domain": "replit.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Cursor",
    "domain": "cursor.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Runway",
    "domain": "runwayml.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
    "name": "Midjourney",
    "domain": "midjourney.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "ai"
   },
   {
@@ -691,105 +691,105 @@
    "name": "CrowdStrike",
    "domain": "crowdstrike.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Palo Alto Networks",
    "domain": "paloaltonetworks.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Zscaler",
    "domain": "zscaler.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Fortinet",
    "domain": "fortinet.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "SentinelOne",
    "domain": "sentinelone.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Wiz",
    "domain": "wiz.io",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Rapid7",
    "domain": "rapid7.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Tenable",
    "domain": "tenable.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Proofpoint",
    "domain": "proofpoint.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Splunk",
    "domain": "splunk.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Arctic Wolf",
    "domain": "arcticwolf.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Vanta",
    "domain": "vanta.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Drata",
    "domain": "drata.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Huntress",
    "domain": "huntress.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
    "name": "Abnormal Security",
    "domain": "abnormalsecurity.com",
    "country": "US",
-   "region": "US",
+   "region": "NA",
    "category": "security"
   },
   {
@@ -868,6 +868,272 @@
    "country": "DE",
    "region": "EU",
    "category": "security"
+  },
+  {
+   "name": "Proton",
+   "domain": "proton.me",
+   "country": "CH",
+   "region": "EU",
+   "category": "privacy"
+  },
+  {
+   "name": "Signal",
+   "domain": "signal.org",
+   "country": "US",
+   "region": "NA",
+   "category": "privacy"
+  },
+  {
+   "name": "DuckDuckGo",
+   "domain": "duckduckgo.com",
+   "country": "US",
+   "region": "NA",
+   "category": "privacy"
+  },
+  {
+   "name": "Brave",
+   "domain": "brave.com",
+   "country": "US",
+   "region": "NA",
+   "category": "privacy"
+  },
+  {
+   "name": "Mozilla",
+   "domain": "mozilla.org",
+   "country": "US",
+   "region": "NA",
+   "category": "privacy"
+  },
+  {
+   "name": "Tuta",
+   "domain": "tuta.com",
+   "country": "DE",
+   "region": "EU",
+   "category": "privacy"
+  },
+  {
+   "name": "Mullvad",
+   "domain": "mullvad.net",
+   "country": "SE",
+   "region": "EU",
+   "category": "privacy"
+  },
+  {
+   "name": "Threema",
+   "domain": "threema.ch",
+   "country": "CH",
+   "region": "EU",
+   "category": "privacy"
+  },
+  {
+   "name": "Tailscale",
+   "domain": "tailscale.com",
+   "country": "CA",
+   "region": "NA",
+   "category": "security"
+  },
+  {
+   "name": "1Password",
+   "domain": "1password.com",
+   "country": "CA",
+   "region": "NA",
+   "category": "security"
+  },
+  {
+   "name": "Bitwarden",
+   "domain": "bitwarden.com",
+   "country": "US",
+   "region": "NA",
+   "category": "security"
+  },
+  {
+   "name": "Vercel",
+   "domain": "vercel.com",
+   "country": "US",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "Netlify",
+   "domain": "netlify.com",
+   "country": "US",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "DigitalOcean",
+   "domain": "digitalocean.com",
+   "country": "US",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "Hetzner",
+   "domain": "hetzner.com",
+   "country": "DE",
+   "region": "EU",
+   "category": "tech"
+  },
+  {
+   "name": "OVHcloud",
+   "domain": "ovhcloud.com",
+   "country": "FR",
+   "region": "EU",
+   "category": "tech"
+  },
+  {
+   "name": "Scaleway",
+   "domain": "scaleway.com",
+   "country": "FR",
+   "region": "EU",
+   "category": "tech"
+  },
+  {
+   "name": "GitLab",
+   "domain": "gitlab.com",
+   "country": "US",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "Slack",
+   "domain": "slack.com",
+   "country": "US",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "Notion",
+   "domain": "notion.com",
+   "country": "US",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "Figma",
+   "domain": "figma.com",
+   "country": "US",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "Shopify",
+   "domain": "shopify.com",
+   "country": "CA",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "Docker",
+   "domain": "docker.com",
+   "country": "US",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "Twilio",
+   "domain": "twilio.com",
+   "country": "US",
+   "region": "NA",
+   "category": "tech"
+  },
+  {
+   "name": "JetBrains",
+   "domain": "jetbrains.com",
+   "country": "CZ",
+   "region": "EU",
+   "category": "tech"
+  },
+  {
+   "name": "Arm",
+   "domain": "arm.com",
+   "country": "GB",
+   "region": "EU",
+   "category": "tech"
+  },
+  {
+   "name": "Wise",
+   "domain": "wise.com",
+   "country": "GB",
+   "region": "EU",
+   "category": "finance"
+  },
+  {
+   "name": "Monzo",
+   "domain": "monzo.com",
+   "country": "GB",
+   "region": "EU",
+   "category": "finance"
+  },
+  {
+   "name": "Coinbase",
+   "domain": "coinbase.com",
+   "country": "US",
+   "region": "NA",
+   "category": "finance"
+  },
+  {
+   "name": "Etsy",
+   "domain": "etsy.com",
+   "country": "US",
+   "region": "NA",
+   "category": "shopping"
+  },
+  {
+   "name": "eBay",
+   "domain": "ebay.com",
+   "country": "US",
+   "region": "NA",
+   "category": "shopping"
+  },
+  {
+   "name": "bol",
+   "domain": "bol.com",
+   "country": "NL",
+   "region": "EU",
+   "category": "shopping"
+  },
+  {
+   "name": "Allegro",
+   "domain": "allegro.pl",
+   "country": "PL",
+   "region": "EU",
+   "category": "shopping"
+  },
+  {
+   "name": "United Airlines",
+   "domain": "united.com",
+   "country": "US",
+   "region": "NA",
+   "category": "travel"
+  },
+  {
+   "name": "KLM",
+   "domain": "klm.com",
+   "country": "NL",
+   "region": "EU",
+   "category": "travel"
+  },
+  {
+   "name": "Air France",
+   "domain": "airfrance.com",
+   "country": "FR",
+   "region": "EU",
+   "category": "travel"
+  },
+  {
+   "name": "Deutsche Bahn",
+   "domain": "bahn.de",
+   "country": "DE",
+   "region": "EU",
+   "category": "travel"
+  },
+  {
+   "name": "Lyft",
+   "domain": "lyft.com",
+   "country": "US",
+   "region": "NA",
+   "category": "travel"
   }
  ]
 }

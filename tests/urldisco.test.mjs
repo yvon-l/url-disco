@@ -201,7 +201,7 @@ test("every listed site has a type, a region and a public name", async () => {
   for (const s of SITES) {
     assert.ok(isCheckable(s.domain), s.domain);
     assert.ok(!seen.has(s.domain), `duplicate ${s.domain}`); seen.add(s.domain);
-    assert.ok(["company", "ai", "security"].includes(s.category), s.domain);
-    assert.ok(["US", "EU"].includes(s.region), s.domain);
+    assert.ok(["finance", "shopping", "travel", "tech", "ai", "security", "privacy", "brand"].includes(s.category), s.domain);
+    assert.ok(["NA", "EU"].includes(s.region), s.domain);
   }
 });

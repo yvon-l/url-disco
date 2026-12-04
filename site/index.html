@@ -43,7 +43,7 @@
       <li><a href="#player"><b>Drop the needle</b><span>Type any site. We check what anyone can see from outside: encryption, email rules, headers and more.</span></a></li>
       <li><a href="#player"><b>Hear the groove</b><span>Each protection plays an instrument. Missing ones leave gaps you can hear and see on the dance floor.</span></a></li>
       <li><a href="#remix"><b>Remix it</b><span>Switch on what's missing, hear the floor fill up, and copy the exact fix for the site.</span></a></li>
-      <li><a href="#top40"><b>See the charts</b><span>The Top 40 best-grooving EU and US companies, AI makers and security vendors, checked weekly.</span></a></li>
+      <li><a href="#top40"><b>See the charts</b><span>The Top 40 best-grooving well-known companies, from banks to privacy tools, checked every week.</span></a></li>
     </ol>
   </div>
 </header>
@@ -100,19 +100,24 @@
     <div class="chart-head">
       <div>
         <h2 class="section-title" id="chartTitle">The Top 40</h2>
-        <p class="lede">The best-grooving sites among well-known European and American companies, AI makers and security vendors. Press one to hear it.</p>
+        <p class="lede">The best-grooving sites among well-known companies from Europe and North America, from banks and airlines to AI, cloud, privacy and security. Press one to hear it.</p>
       </div>
       <div class="filters">
         <div class="tabs" role="group" aria-label="Where they're from">
           <button type="button" class="tab" data-region="all" aria-pressed="true">Everywhere</button>
-          <button type="button" class="tab" data-region="EU" aria-pressed="false">EU</button>
-          <button type="button" class="tab" data-region="US" aria-pressed="false">USA</button>
+          <button type="button" class="tab" data-region="EU" aria-pressed="false">Europe</button>
+          <button type="button" class="tab" data-region="NA" aria-pressed="false">North America</button>
         </div>
         <div class="tabs" role="group" aria-label="What they do">
           <button type="button" class="tab" data-kind="all" aria-pressed="true">Everyone</button>
-          <button type="button" class="tab" data-kind="company" aria-pressed="false">Big brands</button>
+          <button type="button" class="tab" data-kind="finance" aria-pressed="false">Money</button>
+          <button type="button" class="tab" data-kind="shopping" aria-pressed="false">Shopping</button>
+          <button type="button" class="tab" data-kind="travel" aria-pressed="false">Travel</button>
+          <button type="button" class="tab" data-kind="tech" aria-pressed="false">Tech and cloud</button>
           <button type="button" class="tab" data-kind="ai" aria-pressed="false">AI</button>
           <button type="button" class="tab" data-kind="security" aria-pressed="false">Security</button>
+          <button type="button" class="tab" data-kind="privacy" aria-pressed="false">Privacy</button>
+          <button type="button" class="tab" data-kind="brand" aria-pressed="false">Big brands</button>
         </div>
       </div>
     </div>
@@ -151,8 +156,21 @@
 </section>
 
 <footer class="band">
-  <div class="wrap">
-    <p>URL Disco is a free experiment. Every instrument is a recorded stem made with ElevenLabs Music, mixed live in your browser. Its checks come from <a href="https://github.com/yvon-l/headercheck">HeaderCheck</a>, <a href="https://mailcheck.kimberly-wood.com">mailcheck</a> and <a href="https://securitytxt.kimberly-wood.com">securitytxt</a>, which go into much more detail.</p>
+  <div class="wrap foot">
+    <div>
+      <p class="made">A tinkering project by <a href="https://kimberly-wood.com">K.Y. Wood</a>.</p>
+      <p>URL Disco is a free experiment. It isn't a security audit, and the chart isn't an endorsement.</p>
+    </div>
+    <div>
+      <h3>Built with</h3>
+      <ul>
+        <li>Checks reused from <a href="https://github.com/yvon-l/headercheck">HeaderCheck</a>, <a href="https://mailcheck.kimberly-wood.com">mailcheck</a>, <a href="https://securitytxt.kimberly-wood.com">securitytxt</a> and vendorcheck's safe-fetch guard</li>
+        <li>Cloudflare Workers to serve the site and run checks, Workers KV and scheduled runs for the weekly chart, and Cloudflare's public DNS (1.1.1.1) for lookups</li>
+        <li>Music: instrument stems made with ElevenLabs Music, mixed live with the Web Audio API</li>
+        <li>Type: Shrikhand, Monoton, Syne and IBM Plex Sans, all under the SIL Open Font License and served from this site</li>
+        <li>No frameworks, trackers, cookies or third-party scripts</li>
+      </ul>
+    </div>
   </div>
 </footer>
 </body>

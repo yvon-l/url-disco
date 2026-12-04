@@ -1,6 +1,6 @@
 // The list of every site the chart checks. Everything shown is plain text.
 const $ = (id) => document.getElementById(id);
-const KIND = { company: "Big brand", ai: "AI", security: "Security" };
+const KIND = { finance: "Money", shopping: "Shopping", travel: "Travel", tech: "Tech and cloud", ai: "AI", security: "Security", privacy: "Privacy", brand: "Big brand" };
 let sites = [];
 let kind = "all";
 
