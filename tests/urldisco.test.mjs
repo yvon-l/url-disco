@@ -194,6 +194,52 @@ test("the chart refresh visits each site at most once a week, two at a time", as
   assert.deepEqual(later.sites.find((x) => x.domain === "new.com"), { name: "New", domain: "new.com", country: "DE", region: "EU", category: "ai", checkedOn: null, heard: false, rank: null, total: null, verdict: null, reason: null });
 });
 
+test("the chart tracks weekly moves once sites are re-checked", async () => {
+  const { refresh, chartFrom, load, WEEK, moveOf } = await import("../worker/chart.js");
+  const store = new Map();
+  const kv = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+  const sites = [1, 2].map((i) => ({ name: `S${i}`, domain: `s${i}.com`, country: "US", region: "NA", category: "tech" }));
+  // s1 sends every header the first week and none the second, so it falls.
+  let week = 1;
+  const fake = async (url) => {
+    const u = new URL(url);
+    if (u.hostname === "cloudflare-dns.com") return new Response(JSON.stringify({ Status: 0, AD: true, Answer: [{ type: 1, data: "203.0.113.9" }] }));
+    if (u.protocol === "http:") return new Response("", { status: 301, headers: { location: `https://${u.hostname}/` } });
+    if (u.pathname === "/") return new Response("", { headers: { "content-type": "text/html", ...((u.hostname === "s1.com") === (week === 1) ? GOOD_HEADERS : {}) } });
+    return new Response("", { status: 404 });
+  };
+  const t0 = Date.parse("2026-12-03T00:00:00Z");
+  await refresh(kv, { now: t0, fetch: fake, sites });
+  let chart = chartFrom(await load(kv), sites);
+  assert.equal(chart.moves.tracked, false, "nothing to compare in week one");
+  assert.equal(chart.entries[0].domain, "s1.com");
+  assert.equal(chart.entries[0].move, null);
+  week = 2;
+  await refresh(kv, { now: t0 + WEEK, fetch: fake, sites });
+  chart = chartFrom(await load(kv), sites);
+  assert.equal(chart.moves.tracked, true);
+  assert.equal(chart.entries[0].domain, "s2.com");
+  assert.deepEqual(chart.entries[0].move, { kind: "up", by: 1, was: 2 });
+  assert.deepEqual(chart.entries[1].move, { kind: "down", by: 1, was: 1 });
+  assert.deepEqual(moveOf(12, { rank: 55 }), { kind: "new" });
+  assert.deepEqual(moveOf(12, { rank: null }), { kind: "new" });
+  assert.deepEqual(moveOf(50, { rank: null }), null);
+});
+
+test("badges only describe sites on our list and never start a check", async () => {
+  const { badgeResponse, badgeSvg } = await import("../worker/badge.js");
+  const chart = { entries: [{ domain: "a.com", total: 92, rank: 3 }], sites: [{ domain: "a.com" }, { domain: "b.com" }] };
+  const a = badgeResponse(chart, "a.com");
+  assert.equal(a.status, 200);
+  assert.match(a.headers.get("content-type"), /image\/svg\+xml/);
+  assert.equal(a.headers.get("cross-origin-resource-policy"), "cross-origin");
+  assert.match(await a.text(), /Floor&#39;s full · 92\/100/);
+  assert.equal(badgeResponse(chart, "b.com").status, 200, "listed but not heard");
+  assert.match(await badgeResponse(chart, "b.com").text(), /Not on the chart/);
+  assert.equal(badgeResponse(chart, "evil.com").status, 404);
+  assert.doesNotMatch(badgeSvg({ total: 50, rank: 90 }), /<script/);
+});
+
 test("every listed site has a type, a region and a public name", async () => {
   const { SITES } = await import("../worker/chart.js");
   const { isCheckable } = await import("../site/src/domain.js");

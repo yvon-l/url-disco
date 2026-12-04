@@ -30,11 +30,24 @@ export function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= 
 export const BPM = 120;
 
 // The band: looped stems whose seconds loopStart to loopEnd are a seamless 16 bars.
-// audio/band.json maps each layer to a stem file (and filter), with its level.
+// audio/<style>/band.json maps each layer to a stem file (and filter), with its level.
 let ac, master, bus, tone, delay, fb, wet, analyser, levelBuf;
 let band = null;
 let buffers = null;
 let sources = [];
+
+// Sound themes: each is a folder in audio/ with its own band.json and stems.
+export const STYLES = [
+  { id: "express", name: "Express", sub: "Strings and a galloping beat, ELO style" },
+  { id: "strings", name: "Strings", sub: "Lush orchestral disco" },
+  { id: "synth", name: "Synth", sub: "Sequenced synths, Munich style" },
+];
+let style = STYLES[0].id;
+export const getStyle = () => style;
+export function setStyle(id) {
+  if (!STYLES.some((s) => s.id === id) || id === style) return;
+  style = id; band = null; buffers = null;
+}
 
 export function audio() {
   if (ac) return ac;
@@ -66,8 +79,9 @@ export function hush() {
 export async function loadBand(onProgress) {
   if (buffers) return buffers;
   audio();
+  const want = style;
   if (!band) {
-    const res = await fetch("audio/band.json");
+    const res = await fetch(`audio/${want}/band.json`);
     if (!res.ok) throw new Error("band");
     band = await res.json();
   }
@@ -75,11 +89,12 @@ export async function loadBand(onProgress) {
   const out = {};
   let done = 0;
   await Promise.all(names.map(async (name) => {
-    const res = await fetch(`audio/${name}`);
+    const res = await fetch(`audio/${want}/${name}`);
     if (!res.ok) throw new Error("audio");
     out[name] = await ac.decodeAudioData(await res.arrayBuffer());
     done++; if (onProgress) onProgress(done, names.length);
   }));
+  if (want !== style) { band = null; return loadBand(onProgress); } // switched while loading
   buffers = out;
   return buffers;
 }

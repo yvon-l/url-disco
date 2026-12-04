@@ -20,6 +20,7 @@
     <div class="navlinks">
       <a href="#player" data-nav="player">Now spinning</a>
       <a href="#remix" data-nav="remix">Remix booth</a>
+      <a href="#versus" data-nav="versus">Head to head</a>
       <a href="#top40" data-nav="top40">Top 40</a>
       <a href="#liner" data-nav="liner">How it works</a>
       <a href="sites.html">All sites</a>
@@ -30,7 +31,8 @@
 <header class="band top" id="hero">
   <div class="wrap">
     <h1>Every website has a <em>groove</em>.</h1>
-    <p class="lede">Type a site and it gets pressed as a disco record. Every security protection it has is an instrument in the band. Secure sites fill the dance floor. Sloppy ones leave it half empty.</p>
+    <p class="lede big">See how well any website protects its visitors, in ten seconds, and hear the difference.</p>
+    <p class="lede">Every protection a site has is an instrument in the band. The more it has, the fuller the dance floor, and if something's missing, you get the exact fix.</p>
     <form class="play" id="form" novalidate>
       <label class="sr" for="site">Website</label>
       <input id="site" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="yourwebsite.com" maxlength="253">
@@ -60,10 +62,23 @@
       <div class="controls">
         <button class="btn go" type="button" id="playBtn">Play</button>
         <button class="btn ghost" type="button" id="stopBtn">Stop</button>
+        <div class="sound" role="group" aria-label="Sound" id="sound"></div>
       </div>
       <ol class="tracks" id="tracks"></ol>
       <div class="bar" aria-hidden="true"><div id="prog"></div></div>
       <div class="parts" id="parts" aria-label="How the score adds up"></div>
+      <div class="share" id="share">
+        <button class="btn ghost" type="button" id="shareBtn">Share this record</button>
+        <button class="btn ghost" type="button" id="saveBtn">Save the record image</button>
+        <span class="np" id="shareMsg" role="status"></span>
+      </div>
+      <details class="badgebox" id="badgeBox" hidden>
+        <summary>Own this site? Get its badge</summary>
+        <p>Put this on your own pages. It shows this week's result from the chart and updates itself after each weekly check.</p>
+        <p><img id="badgeImg" alt="" height="22"></p>
+        <pre id="badgeCode"></pre>
+        <div class="mix"><button class="btn ghost" type="button" id="badgeCopy">Copy the badge code</button><span class="np" id="badgeMsg" role="status"></span></div>
+      </details>
     </div>
   </div>
 </section>
@@ -95,6 +110,24 @@
   </div>
 </section>
 
+<section class="band" id="versus" aria-labelledby="versusTitle">
+  <div class="wrap">
+    <h2 class="section-title" id="versusTitle">Head to head</h2>
+    <p class="lede">Your bank against its rival, your shop against the big one. Two records, side by side, and the band decides.</p>
+    <form class="vsform" id="vsForm" novalidate>
+      <label class="sr" for="vsA">First website</label>
+      <input id="vsA" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="first.com" maxlength="253">
+      <span class="vs" aria-hidden="true">vs</span>
+      <label class="sr" for="vsB">Second website</label>
+      <input id="vsB" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="second.com" maxlength="253">
+      <button class="btn go" type="submit" id="vsBtn">Face off</button>
+    </form>
+    <p class="status" id="vsStatus" role="status"></p>
+    <p class="err" id="vsErr" role="alert"></p>
+    <div class="versus" id="versusOut" hidden></div>
+  </div>
+</section>
+
 <section class="band chartband" id="top40" aria-labelledby="chartTitle">
   <div class="wrap">
     <div class="chart-head">
@@ -121,6 +154,7 @@
         </div>
       </div>
     </div>
+    <div class="moves" id="moves"></div>
     <ol class="chart" id="chart"></ol>
     <p class="chartnote"><span id="chartNote">Loading the chart…</span> <a href="sites.html">See every site we check</a>.</p>
   </div>

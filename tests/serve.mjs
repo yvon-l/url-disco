@@ -13,6 +13,12 @@ const headers = Object.fromEntries((await readFile(join(root, "_headers"), "utf8
 createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${port}`);
   if (url.pathname === "/api/chart" && process.env.CHART) { res.writeHead(200, { "content-type": "application/json" }); res.end(await readFile(process.env.CHART)); return; }
+  const badge = url.pathname.match(/^\/badge\/([^/]+)\.svg$/);
+  if (badge && process.env.CHART) {
+    const { badgeResponse } = await import("../worker/badge.js");
+    const r = badgeResponse(JSON.parse(await readFile(process.env.CHART, "utf8")), decodeURIComponent(badge[1]));
+    res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(await r.text()); return;
+  }
   if (url.pathname === "/api/scan") {
     const r = await handleScan(new Request(url, { headers: req.headers }), { cache: null });
     res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(await r.text()); return;

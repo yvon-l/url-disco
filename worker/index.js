@@ -3,6 +3,7 @@
 import { cleanDomain } from "../site/src/domain.js";
 import { scan } from "./scan.js";
 import { load, refresh, chartFrom } from "./chart.js";
+import { badgeResponse } from "./badge.js";
 
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
@@ -64,6 +65,15 @@ export default {
         const chart = chartFrom(await load(env.CHART));
         return json(200, chart, { "cache-control": "public, max-age=300" });
       } catch { return json(500, { ok: false, error: "internal" }); }
+    }
+    const badge = url.pathname.match(/^\/badge\/([^/]+)\.svg$/);
+    if (badge) {
+      if (request.method !== "GET" && request.method !== "HEAD") return json(405, { ok: false, error: "method" });
+      let domain = null;
+      try { domain = cleanDomain(decodeURIComponent(badge[1])); } catch { /* bad escape */ }
+      if (!domain) return json(400, { ok: false, error: "bad-domain" });
+      try { return badgeResponse(chartFrom(await load(env.CHART)), domain); }
+      catch { return json(500, { ok: false, error: "internal" }); }
     }
     return env.ASSETS.fetch(request);
   },

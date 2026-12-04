@@ -7,7 +7,7 @@ const SPARKS = Array.from({ length: 42 }, (_, i) => ({ a: i * 2.399, r: 0.55 + (
 export function drawRecord(canvas, song, o = {}) {
   const W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
-  if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+  if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
   const g = canvas.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const small = !!o.small, cx = W / 2, cy = H / 2, R = Math.min(W, H) * (small ? 0.48 : 0.31), lvl = o.level || 0, angle = o.angle || 0;
   const hue = hash(song.name) % 360, sat = song.verdict === "empty" ? 30 : 82;

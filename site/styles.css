@@ -58,7 +58,7 @@ button,input{font:inherit;color:inherit}
 .tab{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:600}
 .tab[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chart{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:8px}
-.hit{width:100%;display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px 14px;min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.hit{width:100%;display:grid;grid-template-columns:2.4em minmax(0,1fr) auto auto;gap:10px;align-items:center;text-align:left;padding:10px 14px;min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
 .hit:hover{border-color:var(--pink)}
 .pos{font:800 20px Syne,system-ui,sans-serif;color:var(--muted);text-align:right}
 .chart li:nth-child(-n+3) .pos{color:var(--gold)}
@@ -196,3 +196,48 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 #fixCode.hint{color:var(--muted);font-style:italic}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){html{scroll-padding-top:118px}}
+
+/* Hero value line */
+.lede.big{font-size:clamp(19px,2.2vw,23px);color:var(--ink);font-weight:600;max-width:46ch}
+.lede.big + .lede{margin-top:8px}
+
+/* Sound themes */
+.sound{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:auto}
+.sound .np{margin-right:4px}
+.sound .tab{min-height:40px;padding:6px 14px;font-size:14px}
+@media(max-width:600px){.sound{margin-left:0;width:100%}}
+
+/* Share and badge */
+.share{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.share .btn{min-height:46px;font-size:15px;padding:8px 18px}
+.badgebox{margin-top:14px;border:1px dashed var(--line);border-radius:14px;padding:12px 16px;color:var(--muted);font-size:15px}
+.badgebox summary{cursor:pointer;color:var(--ink);font-weight:600}
+.badgebox pre{margin:8px 0 0;overflow-x:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--lime);white-space:pre-wrap;word-break:break-all;background:#07040e;border-radius:10px;padding:10px 12px}
+.badgebox .mix{margin-top:10px}
+
+/* Head to head */
+.vsform{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.vsform input{flex:1 1 220px;min-height:54px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:#181230;font-size:17px}
+.vs{font:400 28px Shrikhand,Syne,sans-serif;color:var(--gold)}
+.versus{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.verdict-line{grid-column:1/-1;margin:0;font:400 clamp(24px,3vw,32px)/1.2 Shrikhand,Syne,sans-serif;color:var(--ink)}
+.vscard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.vscard.winner{border-color:var(--lime);box-shadow:0 0 0 1px var(--lime) inset}
+.vsfig{position:relative;aspect-ratio:1/1;max-width:300px;margin:0 auto 8px}
+.vscv{position:absolute;inset:0;width:100%;height:100%}
+.vscard h3{font:400 26px Shrikhand,Syne,sans-serif;margin:4px 0 8px;overflow-wrap:anywhere}
+.vscard .np{margin:8px 0 0}
+.vsparts{list-style:none;margin:12px 0 0;padding:0}
+.vsparts li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);color:var(--muted)}
+.vsparts li.win{color:var(--ink)}
+.vsparts li.win b{color:var(--lime)}
+
+/* Chart movement */
+.moves{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.moves>p{margin:0}
+.movecard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.movecard .np{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.mv{font:700 12px Syne,sans-serif;min-width:2.6em;text-align:center;color:var(--muted)}
+.mv.up{color:var(--lime)}
+.mv.down{color:var(--coral)}
+.mv.new{color:#1a0410;background:var(--gold);border-radius:999px;padding:2px 6px}
