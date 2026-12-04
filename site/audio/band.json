@@ -1,7 +1,7 @@
 {
- "style": "orchestral",
+ "style": "express",
  "loopStart": 2,
- "loopEnd": 33.999,
+ "loopEnd": 34.0,
  "layers": {
   "kick": {
    "file": "drums.mp3",
@@ -39,35 +39,23 @@
   },
   "bass": {
    "file": "bass.mp3",
-   "level": 0.9
+   "level": 1.0
   },
   "lead": {
    "file": "guitar.mp3",
    "level": 1.6
   },
   "keys": {
-   "file": "other.mp3",
-   "filter": [
-    [
-     "highpass",
-     1500
-    ]
-   ],
-   "level": 1.6
+   "file": "piano.mp3",
+   "level": 2.0
   },
   "strings": {
    "file": "other.mp3",
-   "filter": [
-    [
-     "lowpass",
-     1500
-    ]
-   ],
-   "level": 1.4
+   "level": 1.8
   },
   "vocals": {
    "file": "vocals.mp3",
-   "level": 1.8
+   "level": 1.6
   }
  }
 }

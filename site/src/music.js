@@ -10,9 +10,9 @@ export const BAND = {
   hsts: { inst: "Four-on-the-floor kick", short: "Kick", col: "#ff3fa4", steps: [0, 4, 8, 12] },
   csp: { inst: "Snare and claps", short: "Claps", col: "#ffc83d", steps: [4, 12] },
   nosniff: { inst: "Open hi-hats", short: "Hi-hats", col: "#3de8ff", steps: [2, 6, 10, 14] },
-  frame: { inst: "Funk guitar", short: "Guitar", col: "#c6f35a", steps: [1, 3, 6, 9, 11, 14] },
-  referrer: { inst: "Soaring violins", short: "Violins", col: "#b47bff", steps: [0, 3, 6, 10] },
-  permissions: { inst: "Strings and horns", short: "Strings", col: "#ff8a3d", steps: [0, 6, 12] },
+  frame: { inst: "Chugging guitar", short: "Guitar", col: "#c6f35a", steps: [0, 2, 4, 6, 8, 10, 12, 14] },
+  referrer: { inst: "Bright piano", short: "Piano", col: "#b47bff", steps: [0, 3, 6, 10] },
+  permissions: { inst: "String section", short: "Strings", col: "#ff8a3d", steps: [0, 6, 12] },
 };
 export const ROWS = HEADER_RULES.map((r) => r.key);
 
@@ -150,7 +150,7 @@ export async function play(song) {
   open(L.hats, t, 0.7);
   t += bar;
 
-  // 3. Secret handshake: kick and violins. Leaving http:// open pulls the violins out of tune.
+  // 3. Secret handshake: kick and piano. Leaving http:// open pulls the piano out of tune.
   sec.push({ id: "shake", start: t });
   shut(L.strings, t); shut(L.hats, t);
   if (on("hsts")) open(L.kick, t);
