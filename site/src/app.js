@@ -214,6 +214,8 @@ async function press(domain) {
     if (!score(data).heard) {
       $("err").textContent = data.dns && data.dns.found === false && !data.dns.error
         ? `We couldn't find ${domain}. Check the spelling, or try it with or without www.`
+        : data.page.status === 429 || data.page.status === 503
+        ? `${domain} asked us to slow down (it answered ${data.page.status}). Try again in a few minutes.`
         : `${domain} didn't let us in (${data.page.error || `it answered ${data.page.status}`}). Some sites turn away visits from cloud services, so there's nothing honest to play.`;
       return;
     }
