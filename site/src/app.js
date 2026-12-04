@@ -4,7 +4,7 @@
 import { cleanDomain } from "./domain.js";
 import { score } from "./score.js";
 import { HEADER_RULES } from "./headers.js";
-import { BAND, ROWS, TRACKS, bpmFor, play, hush, now, level, resume } from "./music.js";
+import { BAND, ROWS, TRACKS, play, hush, now, level, resume, loadBand } from "./music.js";
 import { drawRecord } from "./record.js";
 import { knobsFor, remixScan, fixesFor } from "./fixes.js";
 
@@ -62,7 +62,6 @@ function showNowPlaying(entry, note) {
   $("songTitle").textContent = scan.domain;
   const meta = $("meta"); meta.textContent = "";
   meta.append(el("span", { class: `tag ${result.verdict.id}`, text: `${result.verdict.label} · ${result.total}/100` }));
-  meta.append(el("span", { class: "tag", text: `${bpmFor(scan.page.ms)} bpm` }));
   $("sampleNote").textContent = note;
   const list = $("tracks"); list.textContent = "";
   TRACKS.forEach((t, i) => list.append(el("li", { id: `tr-${t.id}` },
@@ -138,7 +137,18 @@ function stop() {
 async function spin(song, states) {
   stop();
   try { await resume(); } catch { $("err").textContent = "Your browser blocked sound. Press play again."; return; }
-  const sec = play(song), begin = sec[0].start, end = sec[sec.length - 1].start;
+  let sec;
+  try {
+    $("status").textContent = "Loading the band…";
+    await loadBand((n, all) => { $("status").textContent = `Loading the band… ${n} of ${all}`; });
+    $("status").textContent = "";
+    sec = await play(song);
+  } catch {
+    $("status").textContent = "";
+    $("err").textContent = "The band couldn't load. Check your connection and press play again.";
+    return;
+  }
+  const begin = sec[0].start, end = sec[sec.length - 1].start;
   TRACKS.forEach((t, i) => { const d = $(`td-${t.id}`); if (d) d.textContent = `0:${String(Math.round(sec[i + 1].start - sec[i].start)).padStart(2, "0")}`; });
   live = { sections: sec, active: null, step: -1, prog: 0, level: 0, song };
   let last = performance.now();

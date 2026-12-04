@@ -2,13 +2,15 @@
 // changes a score: it only plays what score.js and the scan already decided.
 import { HEADER_RULES } from "./headers.js";
 
-// Which instrument each security header brings, and when it plays in a bar of 16 steps.
+// Which instrument each security header brings. The drums, guitar and piano
+// are real recorded stems (made with ElevenLabs Music); the drum stem is split
+// into kick, snare and hats with filters. Steps are only for lighting the floor.
 export const BAND = {
   hsts: { inst: "Four-on-the-floor kick", short: "Kick", col: "#ff3fa4", steps: [0, 4, 8, 12] },
-  csp: { inst: "Claps on two and four", short: "Claps", col: "#ffc83d", steps: [4, 12] },
+  csp: { inst: "Snare and claps", short: "Claps", col: "#ffc83d", steps: [4, 12] },
   nosniff: { inst: "Open hi-hats", short: "Hi-hats", col: "#3de8ff", steps: [2, 6, 10, 14] },
   frame: { inst: "Funk guitar", short: "Guitar", col: "#c6f35a", steps: [1, 3, 6, 9, 11, 14] },
-  referrer: { inst: "Shaker", short: "Shaker", col: "#b47bff", steps: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] },
+  referrer: { inst: "Electric piano", short: "Keys", col: "#b47bff", steps: [0, 3, 6, 10] },
   permissions: { inst: "String stabs", short: "Strings", col: "#ff8a3d", steps: [0, 6, 12] },
 };
 export const ROWS = HEADER_RULES.map((r) => r.key);
@@ -27,9 +29,9 @@ const SCALES = { full: [0, 2, 4, 5, 7, 9, 11], half: [0, 2, 3, 5, 7, 9, 10], emp
 const CHORDS = [[0, 2, 4, 6], [5, 7, 9, 11], [1, 3, 5, 7], [4, 6, 8, 10]];
 
 export function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-export const bpmFor = (ms) => Math.round(126 - Math.min(14, Math.max(0, (ms || 0) - 100) / 40));
+export const BPM = 120;
 
-let ac, master, delay, fb, wet, noise, analyser, levelBuf;
+let ac, master, delay, fb, wet, analyser, levelBuf;
 
 export function audio() {
   if (ac) return ac;
@@ -39,8 +41,6 @@ export function audio() {
   delay = ac.createDelay(2); fb = ac.createGain(); wet = ac.createGain();
   master.connect(comp); comp.connect(analyser); analyser.connect(ac.destination);
   delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(comp);
-  noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
-  const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   return ac;
 }
 
@@ -53,6 +53,7 @@ export function level() {
 
 export function hush() {
   if (!ac) return;
+  stopSources(ac.currentTime + 0.1);
   master.gain.cancelScheduledValues(ac.currentTime);
   master.gain.setTargetAtTime(0, ac.currentTime, 0.05);
 }
@@ -66,102 +67,142 @@ function voice(t, f, dur, { type = "sawtooth", vol = 0.1, cut = 2400, attack = 0
   if (send) { const s = ac.createGain(); s.gain.value = send; g.connect(s); s.connect(delay); }
 }
 const strings = (t, f, dur, vol = 0.05, detune = 12) => voice(t, f, dur, { vol, cut: 2600, attack: Math.min(0.25, dur / 3), detune, send: 0.35 });
-const stab = (t, f) => voice(t, f, 0.16, { vol: 0.07, cut: 3200, detune: 8, send: 0.15 });
 const brass = (t, f, dur, vol = 0.08) => voice(t, f, dur, { vol, cut: 900, sweep: 1800, attack: 0.02, send: 0.2 });
-const bass = (t, f, dur) => voice(t, f, dur, { type: "square", vol: 0.12, cut: 700, send: 0 });
-const guitar = (t, f) => voice(t, f, 0.07, { type: "square", vol: 0.05, cut: 1800, send: 0.1 });
-const vox = (t, f, dur, detune) => voice(t, f, dur, { type: "triangle", vol: 0.09, cut: 3000, attack: 0.05, detune, send: 0.3 });
 const sparkle = (t, f) => voice(t, f, 0.25, { type: "sine", vol: 0.05, cut: 9000, send: 0.5 });
-function noiseHit(t, type, freq, vol, dur) {
-  const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
-  src.buffer = noise; f.type = type; f.frequency.value = freq;
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  src.connect(f); f.connect(g); g.connect(master); src.start(t); src.stop(t + dur + 0.02);
+// The recorded stems: 34 s files whose seconds 2 to 34 are a seamless 16-bar loop.
+const STEMS = ["drums", "bass", "guitar", "piano", "vocals"];
+const LOOP_START = 2, LOOP_END = 34.0035; // 16 bars measured at 32.0035 s
+const LEVEL = { kick: 0.9, snare: 0.9, hats: 0.9, bass: 1.0, guitar: 1.7, piano: 1.4, vocals: 1.0 };
+let buffers = null;
+let sources = [];
+
+export async function loadBand(onProgress) {
+  if (buffers) return buffers;
+  audio();
+  const out = {};
+  let done = 0;
+  await Promise.all(STEMS.map(async (name) => {
+    const res = await fetch(`audio/${name}.mp3`);
+    if (!res.ok) throw new Error("audio");
+    out[name] = await ac.decodeAudioData(await res.arrayBuffer());
+    done++; if (onProgress) onProgress(done, STEMS.length);
+  }));
+  buffers = out;
+  return buffers;
 }
-function kick(t) {
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
-  g.gain.setValueAtTime(0.95, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.3);
+
+function stopSources(at = 0) {
+  for (const s of sources) { try { s.stop(at); } catch { /* already stopped */ } }
+  sources = [];
 }
-const clap = (t) => [0, 0.012, 0.024].forEach((d) => noiseHit(t + d, "bandpass", 1300, 0.32, 0.11));
-const ohat = (t) => noiseHit(t, "highpass", 8000, 0.13, 0.17);
-const shaker = (t, i) => noiseHit(t, "highpass", 6000, i % 2 ? 0.05 : 0.03, 0.05);
+
+// One looping layer that starts in sync with the others and stays silent
+// until its gain opens.
+function layer(buffer, t0, filter) {
+  const src = ac.createBufferSource();
+  src.buffer = buffer; src.loop = true; src.loopStart = LOOP_START; src.loopEnd = LOOP_END;
+  const g = ac.createGain(); g.gain.value = 0;
+  let node = src;
+  for (const [type, freq] of filter || []) { const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = 0.7; node.connect(f); node = f; }
+  node.connect(g); g.connect(master);
+  src.start(t0, LOOP_START);
+  sources.push(src);
+  return { src, g };
+}
+const open = (l, t, v) => { l.g.gain.setTargetAtTime(v, t, 0.015); };
+const shut = (l, t) => { l.g.gain.setTargetAtTime(0, t, 0.03); };
 
 // song: { name, verdict: "full"|"half"|"empty", ms, aliases, dnssec, redirect, dmarc, spfAll, states: {key: ok|weak|missing}, sectxt }
 // Returns the sections with their start times, for drawing.
-export function play(song) {
+export async function play(song) {
   audio();
-  master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0.75, ac.currentTime);
-  const scale = SCALES[song.verdict] || SCALES.empty, root = 45 + (hash(song.name) % 7);
+  await loadBand();
+  stopSources();
+  master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0.8, ac.currentTime);
+  const scale = SCALES[song.verdict] || SCALES.empty, root = 57; // the recording is in A minor
   const deg = (d, oct = 0) => root + 12 * (oct + Math.floor(d / 7)) + scale[((d % 7) + 7) % 7];
   const hz = (m) => 440 * 2 ** ((m - 69) / 12);
-  const b = 60 / bpmFor(song.ms), step = b / 4;
+  const b = 60 / BPM, bar = 4 * b, step = b / 4;
   const on = (k) => song.states[k] === "ok";
-  const sec = [];
-  let t = ac.currentTime + 0.15;
-
-  // One bar: the octave bass always plays; each passing header adds its instrument.
-  const groove = (at, ch, full) => {
-    for (let s = 0; s < 16; s++) {
-      const ts = at + s * step;
-      if (s % 2 === 0) bass(ts, hz(deg(ch[0], -1) + (s % 4 === 2 ? 12 : 0)), step * 1.6);
-      if (on("hsts") && BAND.hsts.steps.includes(s)) kick(ts);
-      if (on("csp") && BAND.csp.steps.includes(s)) clap(ts);
-      if (on("nosniff") && BAND.nosniff.steps.includes(s)) ohat(ts);
-      if (on("frame") && BAND.frame.steps.includes(s)) ch.slice(1, 4).forEach((d) => guitar(ts, hz(deg(d, 1))));
-      if (on("referrer")) shaker(ts, s);
-      if (on("permissions") && BAND.permissions.steps.includes(s)) ch.forEach((d) => stab(ts, hz(deg(d, 1))));
-    }
-    if (full) ch.forEach((d) => strings(at, hz(deg(d)), step * 16, 0.035));
+  const t0 = ac.currentTime + 0.25;
+  const L = {
+    kick: layer(buffers.drums, t0, [["lowpass", 160]]),
+    snare: layer(buffers.drums, t0, [["highpass", 160], ["lowpass", 3500]]),
+    hats: layer(buffers.drums, t0, [["highpass", 3500]]),
+    bass: layer(buffers.bass, t0),
+    guitar: layer(buffers.guitar, t0),
+    piano: layer(buffers.piano, t0),
+    vocals: layer(buffers.vocals, t0),
   };
+  // Header-gated layers for the groove.
+  const groove = (t) => {
+    open(L.bass, t, LEVEL.bass);
+    if (on("hsts")) open(L.kick, t, LEVEL.kick); else shut(L.kick, t);
+    if (on("csp")) open(L.snare, t, LEVEL.snare); else shut(L.snare, t);
+    if (on("nosniff")) open(L.hats, t, LEVEL.hats); else shut(L.hats, t);
+    if (on("frame")) open(L.guitar, t, LEVEL.guitar); else shut(L.guitar, t);
+    if (on("referrer")) open(L.piano, t, LEVEL.piano); else shut(L.piano, t);
+  };
+  const stabs = (t, bars, chord) => {
+    if (!on("permissions")) return;
+    for (let i = 0; i < bars; i++) [0, 1.5, 3].forEach((beat) => chord.forEach((d) => voice(t + i * bar + beat * b, hz(deg(d, 1)), 0.18, { vol: 0.05, cut: 3200, detune: 8, send: 0.15 })));
+  };
+  // Impersonators: strong email rules keep the singers in tune.
+  const cents = song.dmarc === "reject" ? 0 : song.dmarc === "quarantine" ? 25 : song.dmarc === "none" ? 50 : 90;
+  const sec = [];
+  let t = t0;
 
-  // 1. The name lookup: a string sweep, one note per alias followed; signed lookups sparkle.
+  // 1. The name lookup: bass alone, a string sweep, sparkles if the lookups are signed.
   sec.push({ id: "dns", start: t });
+  open(L.bass, t, LEVEL.bass);
   const hops = 2 + Math.min(3, song.aliases || 0);
-  for (let i = 0; i < hops; i++) strings(t + i * b / 2, hz(deg(i * 2, 1)), b * 1.4, 0.06);
-  if (song.dnssec) [7, 9, 11, 14].forEach((d, i) => sparkle(t + b + i * b / 4, hz(deg(d, 1))));
-  t += hops * b / 2 + b * 1.5;
+  for (let i = 0; i < hops; i++) strings(t + i * b, hz(deg(i * 2, 1)), b * 2, 0.06);
+  if (song.dnssec) [7, 9, 11, 14].forEach((d, i) => sparkle(t + bar + i * b / 2, hz(deg(d, 1))));
+  t += 2 * bar;
 
   // 2. The trip: echo grows with how long the site took to answer.
   sec.push({ id: "trip", start: t });
   const echo = Math.min(0.9, 0.15 + (song.ms || 0) / 1200);
-  delay.delayTime.setValueAtTime(Math.min(0.75, b * (song.ms > 600 ? 0.75 : 0.5)), t);
+  delay.delayTime.setValueAtTime(song.ms > 600 ? b * 0.75 : b * 0.5, t);
   fb.gain.setValueAtTime(0.2 + echo * 0.45, t); wet.gain.setValueAtTime(0.2 + echo * 0.5, t);
-  [0, 2, 4].forEach((d) => strings(t, hz(deg(d)), b * 2.5, 0.05));
-  t += b * 2;
+  [0, 2, 4].forEach((d) => strings(t, hz(deg(d)), bar, 0.05));
+  t += bar;
 
-  // 3. The handshake: brass call and answer. Leaving http:// open sours the answer.
+  // 3. The handshake: brass call and answer over the kick. Leaving http:// open sours the answer.
   sec.push({ id: "shake", start: t });
-  [0, 2, 4].forEach((d, i) => brass(t + i * b / 2, hz(deg(d, 1)), b * 0.4));
-  [4, 3, song.redirect ? 2 : 1].forEach((d, i) => brass(t + b * 1.5 + i * b / 2, hz(deg(d)) * (song.redirect ? 1 : 1.06), b * 0.4, 0.07));
-  t += b * 3;
+  if (on("hsts")) open(L.kick, t, LEVEL.kick);
+  [0, 2, 4].forEach((d, i) => brass(t + i * b / 2, hz(deg(d, 1)), b * 0.45));
+  [4, 3, song.redirect ? 2 : 1].forEach((d, i) => brass(t + bar + i * b / 2, hz(deg(d)) * (song.redirect ? 1 : 1.06), b * 0.45, 0.07));
+  t += 2 * bar;
 
-  // 4. Impersonators: a backing singer. Strong email rules keep it in tune.
+  // 4. Impersonators: the backing singers come in.
   sec.push({ id: "mail", start: t });
-  const off = song.dmarc === "reject" ? 0 : song.dmarc === "quarantine" ? 15 : song.dmarc === "none" ? 35 : 60;
-  [0, 2, 4, 2].forEach((d, i) => vox(t + i * b, hz(deg(d, 1)), b * 0.9, off));
-  if (song.spfAll === "-all") vox(t + b * 4, hz(deg(0, 1)), b, 0);
-  t += b * 5;
+  L.vocals.src.detune.setValueAtTime(cents, t);
+  open(L.vocals, t, LEVEL.vocals);
+  if (song.spfAll === "-all") strings(t + bar + 2 * b, hz(deg(0, 1)), bar, 0.05);
+  t += 2 * bar;
+  shut(L.vocals, t);
 
-  // 5. The protections: two bars of groove.
+  // 5. The protections: the groove with only the instruments the headers earned.
   sec.push({ id: "headers", start: t, groove: true, step });
-  groove(t, CHORDS[0], false); groove(t + 16 * step, CHORDS[0], false);
-  t += 32 * step;
+  groove(t); stabs(t, 4, CHORDS[0]);
+  t += 4 * bar;
 
-  // 6. The chorus.
+  // 6. The chorus: everything earned, plus the singers and a string pad.
   sec.push({ id: "home", start: t, groove: true, step });
-  CHORDS.forEach((ch, i) => groove(t + i * 16 * step, ch, true));
-  t += 64 * step;
-  const end = song.verdict === "full" ? [0, 2, 4, 6, 8].map((d) => hz(deg(d))) : song.verdict === "half" ? [0, 3, 4].map((d) => hz(deg(d))) : [0, 3, 6, 10].map((s) => hz(root + 12 + s));
-  end.forEach((f) => strings(t, f, b * 4, 0.06));
-  if (on("hsts")) kick(t);
-  t += b * 3;
+  groove(t); open(L.vocals, t, LEVEL.vocals);
+  CHORDS.forEach((ch, i) => { ch.forEach((d) => strings(t + i * 2 * bar, hz(deg(d)), 2 * bar, 0.03)); stabs(t + i * 2 * bar, 2, ch); });
+  t += 8 * bar;
+  Object.values(L).forEach((l) => shut(l, t));
+  const end = song.verdict === "full" ? [0, 2, 4, 6, 8].map((d) => hz(deg(d))) : song.verdict === "half" ? [0, 3, 4].map((d) => hz(deg(d))) : [0, 3, 6, 10].map((x) => hz(root + x));
+  end.forEach((f) => strings(t, f, 3 * b * 2, 0.06));
+  t += 3 * b * 2;
 
   // 7. Encore: a working security.txt gets a short thank-you; no file, it just fades.
   sec.push({ id: "encore", start: t });
   if (song.sectxt === "good" || song.sectxt === "work") [0, 4, 7, 11, 14].forEach((d, i) => sparkle(t + i * b / 3, hz(deg(d, 1))));
-  t += b * 2.5;
+  t += 2 * bar;
+  stopSources(t);
   sec.push({ id: "end", start: t });
   return sec;
 }

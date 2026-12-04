@@ -30,4 +30,4 @@ If the home page doesn't answer over https with a trusted certificate, answers w
 
 ## What's only for fun
 
-How long the site took to answer sets the tempo and the echo. It never changes the score.
+How long the site took to answer sets the echo. It never changes the score.
